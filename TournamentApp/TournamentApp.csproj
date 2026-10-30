@@ -40,7 +40,6 @@
     </Page>
     <Compile Include="MainWindow.xaml.cs" DependentUpon="MainWindow.xaml" />
 
-    <!-- Все обычные файлы кода включаются одним шаблоном -->
     <Compile Include="Core\**\*.cs" />
     <Compile Include="Data\**\*.cs" />
     <Compile Include="ViewModels\**\*.cs" />

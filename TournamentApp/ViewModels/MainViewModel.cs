@@ -63,7 +63,6 @@ public class MainViewModel : ViewModelBase
     public string NewTeamName { get => _newTeamName; set => Set(ref _newTeamName, value); }
 
     public ObservableCollection<Player> AvailablePlayers { get; } = new();
-    public Player? SelectedAvailablePlayer { get; set; }
     private Player? _selectedPlayer;
     public Player? SelectedPlayer { get => _selectedPlayer; set => Set(ref _selectedPlayer, value); }
 
@@ -97,82 +96,35 @@ public class MainViewModel : ViewModelBase
     public ObservableCollection<MatchRow> Matches { get; } = new();
 
     public bool IsRoundRobin { get; private set; } = true;
-// разбор сохранённого счёта "a:b" в порядке A:B
 
-    public MatchRow? SelectedMatch
+public MatchRow? SelectedMatch
+{
+    get => _selectedMatch;
+    set
     {
-        get => _selectedMatch;
-        set
+        if (!Set(ref _selectedMatch, value)) return;
+        ScoreA = ""; ScoreB = "";                 
+        if (value?.CanSetResult == true && SelectedTournament is not null)
         {
-            if (Set(ref _selectedMatch, value))
-            {
-                WinnerOptions.Clear();
-                LoserOptions.Clear();
-                if (value?.CanSetResult == true && SelectedTournament is not null)
-                {
-                    var p1 = Participants.FirstOrDefault(x => x.Id == value.PlayerAId);
-                    var p2 = Participants.FirstOrDefault(x => x.Id == value.PlayerBId);
-                    if (p1 != null) { WinnerOptions.Add(p1); LoserOptions.Add(p1); }
-                    if (p2 != null) { WinnerOptions.Add(p2); LoserOptions.Add(p2); }
-var raw = _repo.GetMatches(SelectedTournament.Id).FirstOrDefault(x => x.Id == value.Id)?.Score ?? "";
-var parts = raw.Split(':');
-ScoreA = parts.Length == 2 ? parts[0] : "";
-ScoreB = parts.Length == 2 ? parts[1] : "";
-                    if (value.IsFinished)
-                    {
-                        SelectedWinner = WinnerOptions.FirstOrDefault(w => w.Name == WinnerNameOf(value));
-                        SelectedLoser = LoserOptions.FirstOrDefault(l => l.Name == LoserNameOf(value));
-                    }
-                    else
-                    {
-                        SelectedWinner = WinnerOptions.FirstOrDefault();
-                        SelectedLoser = LoserOptions.LastOrDefault();
-                    }
-                }
-                OnPropertyChanged(nameof(SelectedMatchInfo));
-                OnPropertyChanged(nameof(IsMatchSelected));
-            }
+            var raw = _repo.GetMatch(value.Id).Score;  
+            var parts = raw.Split(':');
+            ScoreA = parts.Length == 2 ? parts[0] : "";
+            ScoreB = parts.Length == 2 ? parts[1] : "";
         }
+        OnPropertyChanged(nameof(SelectedMatchInfo));
     }
+}
 
-    private static string WinnerNameOf(MatchRow row)
-    {
-        var text = row.Result;
-        int start = text.IndexOf("Победил:", StringComparison.Ordinal);
-        if (start < 0) return "";
-        int end = text.IndexOf(';', start);
-        return end < 0 ? "" : text.Substring(start + "Победил:".Length, end - start - "Победил:".Length).Trim();
-    }
-
-    private static string LoserNameOf(MatchRow row)
-    {
-        var text = row.Result;
-        int start = text.IndexOf("проиграл:", StringComparison.Ordinal);
-        if (start < 0) return "";
-        int end = text.IndexOf(" (счёт", start, StringComparison.Ordinal);
-        return end < 0 ? text.Substring(start + "проиграл:".Length).Trim()
-                       : text.Substring(start + "проиграл:".Length, end - start - "проиграл:".Length).Trim();
-    }
 
     public string SelectedMatchInfo =>
         SelectedMatch is null ? "Матч не выбран. Выберите матч в списках «Турнирная сетка» или «Матчи»."
         : $"{SelectedMatch.RoundName}: {SelectedMatch.Participants} ({SelectedMatch.State}). {SelectedMatch.Result}";
 
-    public ObservableCollection<ParticipantRow> WinnerOptions { get; } = new();
-    public ObservableCollection<ParticipantRow> LoserOptions { get; } = new();
+
 
     private MatchRow? _selectedMatch;
 
-    public bool IsMatchSelected => SelectedMatch?.CanSetResult == true;
 
-    private ParticipantRow? _selectedWinner;
-    public ParticipantRow? SelectedWinner { get => _selectedWinner; set => Set(ref _selectedWinner, value); }
-
-    private ParticipantRow? _selectedLoser;
-    public ParticipantRow? SelectedLoser { get => _selectedLoser; set => Set(ref _selectedLoser, value); }
-
-    private string _matchScore = "";
-    public string MatchScore { get => _matchScore; set => Set(ref _matchScore, value); }
 private string _scoreA = "";
 public string ScoreA { get => _scoreA; set => Set(ref _scoreA, value); }
 
@@ -203,7 +155,6 @@ public string ScoreB { get => _scoreB; set => Set(ref _scoreB, value); }
     public string StatusMessage { get => _statusMessage; set => Set(ref _statusMessage, value); }
 
     public RelayCommand CreateTournamentCommand { get; }
-    public RelayCommand OpenTournamentCommand { get; }
     public RelayCommand AddPlayerCommand { get; }
     public RelayCommand AddTeamCommand { get; }
     public RelayCommand UpdateTeamCompositionCommand { get; }
@@ -226,7 +177,6 @@ public string ScoreB { get => _scoreB; set => Set(ref _scoreB, value); }
         _repo = new TournamentRepository(db);
         Results = new MatchResultService(_repo);
         CreateTournamentCommand = new RelayCommand(_ => CreateTournament(), _ => true);
-        OpenTournamentCommand = new RelayCommand(_ => { /* выбор происходит через SelectedTournament */ });
         AddPlayerCommand = new RelayCommand(_ => AddPlayer());
         AddTeamCommand = new RelayCommand(_ => AddTeam());
         UpdateTeamCompositionCommand = new RelayCommand(_ => UpdateTeamComposition());

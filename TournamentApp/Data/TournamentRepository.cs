@@ -666,13 +666,7 @@ public void SetByeWinner(int matchId, int winnerId)
     scope.Command.Parameters.AddWithValue("$id", matchId);
     scope.Command.ExecuteNonQuery();
 }
-    public bool HasFinishedMatches(int tournamentId)
-    {
-        using var scope = new CommandScope(this, "SELECT COUNT(*) FROM matches WHERE tournament_id=$t AND state=$s");
-        scope.Command.Parameters.AddWithValue("$t", tournamentId);
-        scope.Command.Parameters.AddWithValue("$s", (int)MatchState.Finished);
-        return Convert.ToInt32(scope.Command.ExecuteScalar()) > 0;
-    }
+
         // ------------------------------------------------------------------
     // Удаление сущностей
     // ------------------------------------------------------------------
