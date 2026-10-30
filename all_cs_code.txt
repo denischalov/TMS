@@ -1,0 +1,3271 @@
+Собранный код C#
+Корень поиска: C:\Users\kot\Documents\TMS
+Всего файлов: 19
+
+======================================================================
+ФАЙЛ: App.xaml
+ПУТЬ: TournamentApp\App.xaml
+======================================================================
+
+<Application x:Class="TournamentApp.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Application.Resources>
+        <!-- Общие стили интерфейса (интерфейс на русском языке, п. 5.6.1 ТЗ) -->
+        <Style TargetType="GroupBox">
+            <Setter Property="Margin" Value="6"/>
+            <Setter Property="Padding" Value="6"/>
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="Margin" Value="4"/>
+            <Setter Property="Padding" Value="10,4"/>
+            <Setter Property="MinHeight" Value="28"/>
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Margin" Value="4"/>
+            <Setter Property="Padding" Value="3"/>
+        </Style>
+        <Style TargetType="ComboBox">
+            <Setter Property="Margin" Value="4"/>
+            <Setter Property="Padding" Value="3"/>
+        </Style>
+        <Style TargetType="ListView">
+            <Setter Property="Margin" Value="4"/>
+        </Style>
+        <Style x:Key="SectionLabel" TargetType="TextBlock">
+            <Setter Property="Margin" Value="4,6,4,2"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+    </Application.Resources>
+</Application>
+
+
+======================================================================
+ФАЙЛ: App.xaml.cs
+ПУТЬ: TournamentApp\App.xaml.cs
+======================================================================
+
+using System.Windows;
+
+namespace TournamentApp;
+
+/// <summary>Точка входа приложения. Регистрация не требуется (п. 5.1.35 ТЗ).</summary>
+public partial class App : Application
+{
+    protected override void OnStartup(StartupEventArgs e)
+    {
+        base.OnStartup(e);
+
+        var mainWindow = new MainWindow();
+        MainWindow = mainWindow;
+        mainWindow.Show();
+    }
+}
+
+
+======================================================================
+ФАЙЛ: AdditionalConverters.cs
+ПУТЬ: TournamentApp\Converters\AdditionalConverters.cs
+======================================================================
+
+using System;
+using System.Globalization;
+using System.Windows;
+using System.Windows.Data;
+using System.Windows.Input;
+
+namespace TournamentApp.Converters;
+
+/// <summary>Конвертирует bool в цвет фона для завершенных матчей.</summary>
+public class BoolToColorConverter : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        if (value is bool isFinished && isFinished)
+            return "#E8F5E9"; // Светло-зеленый для завершенных
+        return "#F5F5F5"; // Серый по умолчанию
+    }
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        throw new NotImplementedException();
+    }
+}
+
+/// <summary>Конвертирует bool в курсор (Hand если можно кликнуть).</summary>
+public class BoolToCursorConverter : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        if (value is bool canClick && canClick)
+            return Cursors.Hand;
+        return Cursors.Arrow;
+    }
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        throw new NotImplementedException();
+    }
+}
+
+/// <summary>Скрывает элемент если значение равно 0 (для диагонали матрицы).</summary>
+public class ZeroToVisibilityConverter : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        if (value is int intValue && intValue == 0)
+            return Visibility.Collapsed;
+        return Visibility.Visible;
+    }
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        throw new NotImplementedException();
+    }
+}
+
+======================================================================
+ФАЙЛ: BoolToVisibilityConverter.cs
+ПУТЬ: TournamentApp\Converters\BoolToVisibilityConverter.cs
+======================================================================
+
+using System.Globalization;
+using System.Windows;
+using System.Windows.Data;
+
+namespace TournamentApp.Converters;
+
+/// <summary>Конвертер bool → Visibility для сокрытия лишних элементов выбора.</summary>
+public sealed class BoolToVisibilityConverter : IValueConverter
+{
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        value is true ? Visibility.Visible : Visibility.Collapsed;
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        value is Visibility.Visible;
+}
+
+
+======================================================================
+ФАЙЛ: ListToStringConverter.cs
+ПУТЬ: TournamentApp\Converters\ListToStringConverter.cs
+======================================================================
+
+using System;
+using System.Collections;
+using System.Globalization;
+using System.Windows.Data;
+
+namespace TournamentApp.Converters;
+
+/// <summary>Конвертер списка строк в одну строку через запятую для отображения в таблицах.</summary>
+public class ListToStringConverter : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        if (value is IEnumerable list)
+        {
+            var items = new System.Collections.Generic.List<string>();
+            foreach (var item in list)
+            {
+                if (item != null)
+                    items.Add(item.ToString() ?? "");
+            }
+            return string.Join(", ", items);
+        }
+        return string.Empty;
+    }
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        throw new NotImplementedException();
+    }
+}
+
+======================================================================
+ФАЙЛ: BracketGenerator.cs
+ПУТЬ: TournamentApp\Core\BracketGenerator.cs
+======================================================================
+
+using TournamentApp.Data;
+namespace TournamentApp.Core;
+
+public class BracketGenerator
+{
+    private readonly TournamentRepository _repo;
+    private static readonly Random Rng = new();
+    public BracketGenerator(TournamentRepository repo) => _repo = repo;
+
+    public void InitializeTournament(int tournamentId)
+    {
+        var tournament = _repo.GetTournament(tournamentId);
+        switch (tournament.Format)
+        {
+            case TournamentFormat.RoundRobin: BuildRoundRobin(tournamentId); break;
+            case TournamentFormat.SingleElimination: BuildSingleElimination(tournamentId); AutoAdvanceByes(tournamentId); break;
+            case TournamentFormat.DoubleElimination: BuildDoubleElimination(tournamentId); AutoAdvanceByes(tournamentId); break;
+        }
+    }
+
+    // ---------- ROUND ROBIN: корректный circle method (все пары, без потерь) ----------
+    private void BuildRoundRobin(int tournamentId)
+    {
+        var participants = _repo.GetParticipants(tournamentId);
+        if (participants.Count < 2) return;
+        var ids = participants.Select(p => p.Id).ToList();
+        if (ids.Count % 2 == 1) ids.Add(-1);               // фиктивный оппонент = отдых в туре
+        int m = ids.Count;
+        var arr = ids.ToList();
+
+        for (int r = 0; r < m - 1; r++)
+        {
+            var round = _repo.AddRound(tournamentId, BracketKind.Winners, r + 1, $"Тур {r + 1}");
+            for (int i = 0; i < m / 2; i++)
+            {
+                int a = arr[i], b = arr[m - 1 - i];
+                if (a == -1 || b == -1) continue;          // тур-пропуск не создаём матчем
+                _repo.AddMatch(tournamentId, round.Id, a, b, MatchState.Scheduled, slotIndex: i + 1, groupRound: r + 1);
+            }
+            // фиксируем arr[0], остальное — циклический сдвиг вправо
+            var rest = arr.GetRange(1, arr.Count - 1);
+            rest.Insert(0, rest[^1]);
+            rest.RemoveAt(rest.Count - 1);
+            arr = new List<int> { arr[0] };
+            arr.AddRange(rest);
+        }
+    }
+
+    // ---------- SINGLE ELIMINATION ----------
+    private void BuildSingleElimination(int tournamentId)
+    {
+        var active = GetActive(tournamentId);
+        if (active.Count < 2) return;
+        int size = NextPowerOfTwo(active.Count);
+        int realPairs = active.Count - size / 2;
+        int byes = size / 2 - realPairs;
+        var byeWinners = ChooseByeParticipants(active, byes);
+        var playing = Seed(active.Where(p => !byeWinners.Contains(p)).ToList());
+
+        var round = _repo.AddRound(tournamentId, BracketKind.Winners, 1, Constants.BracketName(BracketKind.Winners, 1));
+        var slots = new List<Match>();
+        for (int i = 0; i < realPairs; i++)
+            slots.Add(_repo.AddMatch(tournamentId, round.Id, playing[2 * i].Id, playing[2 * i + 1].Id, MatchState.Scheduled, slotIndex: i + 1));
+        for (int i = 0; i < byeWinners.Count; i++)
+            slots.Add(_repo.AddMatch(tournamentId, round.Id, byeWinners[i].Id, null, MatchState.Bye, slotIndex: realPairs + i + 1));
+
+        BuildWinnerChain(tournamentId, slots, 1);
+    }
+
+    // ---------- DOUBLE ELIMINATION ----------
+    private void BuildDoubleElimination(int tournamentId)
+    {
+        var active = GetActive(tournamentId);
+        if (active.Count < 2) return;
+        int size = NextPowerOfTwo(active.Count);
+        int k = Log2(size);                                // число раундов WB
+        int realPairs = active.Count - size / 2;
+        int byes = size / 2 - realPairs;
+        var byeWinners = ChooseByeParticipants(active, byes);
+        var playing = Seed(active.Where(p => !byeWinners.Contains(p)).ToList());
+
+        // 1. WB
+        var wb1 = _repo.AddRound(tournamentId, BracketKind.Winners, 1, Constants.BracketName(BracketKind.Winners, 1));
+        var wbSlots = new List<Match>();
+        for (int i = 0; i < realPairs; i++)
+            wbSlots.Add(_repo.AddMatch(tournamentId, wb1.Id, playing[2 * i].Id, playing[2 * i + 1].Id, MatchState.Scheduled, slotIndex: i + 1));
+        for (int i = 0; i < byeWinners.Count; i++)
+            wbSlots.Add(_repo.AddMatch(tournamentId, wb1.Id, byeWinners[i].Id, null, MatchState.Bye, slotIndex: realPairs + i + 1));
+        var wbLevels = new List<List<Match>> { wbSlots };
+        var prev = wbSlots; int rn = 1;
+        while (prev.Count > 1)
+        {
+            rn++;
+            var nr = _repo.AddRound(tournamentId, BracketKind.Winners, rn, Constants.BracketName(BracketKind.Winners, rn));
+            var next = new List<Match>();
+            for (int i = 0; i < prev.Count / 2; i++)
+            {
+                var m = _repo.AddMatch(tournamentId, nr.Id, null, null, MatchState.Pending, slotIndex: i + 1);
+                _repo.SetWinnerTarget(prev[2 * i].Id, m.Id);
+                _repo.SetWinnerTarget(prev[2 * i + 1].Id, m.Id);
+                next.Add(m);
+            }
+            wbLevels.Add(next); prev = next;
+        }
+
+        // 2. LB: 2k-2 раундов; нечётные — внутренние, чётные — дропауты WB
+        var lbLevels = new List<List<Match>>();
+        if (k >= 2)
+        {
+            int lbCount = 2 * k - 2;
+            for (int j = 1; j <= lbCount; j++)
+            {
+                int exp = (j % 2 == 1) ? (j + 3) / 2 : j / 2 + 1;
+                int cnt = Math.Max(1, size >> exp);
+                var lr = _repo.AddRound(tournamentId, BracketKind.Losers, j, Constants.BracketName(BracketKind.Losers, j));
+                var lvl = new List<Match>();
+                for (int i = 0; i < cnt; i++)
+                    lvl.Add(_repo.AddMatch(tournamentId, lr.Id, null, null, MatchState.Pending, slotIndex: i + 1));
+                lbLevels.Add(lvl);
+            }
+            // связи LB
+            for (int j = 1; j <= lbCount; j++)
+            {
+                var cur = lbLevels[j - 1];
+                if (j == 1)                                 // дропауты WB1 играют между собой
+                {
+                    var wb1m = wbLevels[0];
+                    for (int i = 0; i < cur.Count; i++)
+                    {
+                        if (2 * i < wb1m.Count) _repo.SetLoserTarget(wb1m[2 * i].Id, cur[i].Id);
+                        if (2 * i + 1 < wb1m.Count) _repo.SetLoserTarget(wb1m[2 * i + 1].Id, cur[i].Id);
+                    }
+                }
+                else if (j % 2 == 1)                        // внутренний: победители prev LB по парам
+                {
+                    var pv = lbLevels[j - 2];
+                    for (int i = 0; i < cur.Count; i++)
+                    {
+                        if (2 * i < pv.Count) _repo.SetWinnerTarget(pv[2 * i].Id, cur[i].Id);
+                        if (2 * i + 1 < pv.Count) _repo.SetWinnerTarget(pv[2 * i + 1].Id, cur[i].Id);
+                    }
+                }
+                else                                        // дропаут: победитель prev LB + проигравший WB
+                {
+                    var pv = lbLevels[j - 2];
+                    int wbIdx = j / 2 + 1;                  // 1-based номер раунда WB
+                    var wbM = wbIdx <= wbLevels.Count ? wbLevels[wbIdx - 1] : new List<Match>();
+                    for (int i = 0; i < cur.Count; i++)
+                    {
+                        if (i < pv.Count) _repo.SetWinnerTarget(pv[i].Id, cur[i].Id);
+                        if (i < wbM.Count) _repo.SetLoserTarget(wbM[i].Id, cur[i].Id);
+                    }
+                }
+            }
+        }
+
+        // 3. Гранд-финал
+        var fr = _repo.AddRound(tournamentId, BracketKind.Final, 1, "Финал");
+        var gf = _repo.AddMatch(tournamentId, fr.Id, null, null, MatchState.Pending, slotIndex: 1);
+        _repo.SetWinnerTarget(wbLevels[^1][0].Id, gf.Id);
+        if (lbLevels.Count > 0) _repo.SetWinnerTarget(lbLevels[^1][0].Id, gf.Id);
+    }
+
+    private void BuildWinnerChain(int tournamentId, List<Match> slots, int startRound)
+    {
+        var prev = slots; int rn = startRound;
+        while (prev.Count > 1)
+        {
+            rn++;
+            var nr = _repo.AddRound(tournamentId, BracketKind.Winners, rn, Constants.BracketName(BracketKind.Winners, rn));
+            var next = new List<Match>();
+            for (int i = 0; i < prev.Count / 2; i++)
+            {
+                var m = _repo.AddMatch(tournamentId, nr.Id, null, null, MatchState.Pending, slotIndex: i + 1);
+                _repo.SetWinnerTarget(prev[2 * i].Id, m.Id);
+                _repo.SetWinnerTarget(prev[2 * i + 1].Id, m.Id);
+                next.Add(m);
+            }
+            prev = next;
+        }
+    }
+
+    // ---------- авто-проход bye (пишем победителя, НЕ трогаем loser/state=Finished) ----------
+    private void AutoAdvanceByes(int tournamentId)
+    {
+        foreach (var bye in _repo.GetMatches(tournamentId).Where(x => x.State == MatchState.Bye && x.PlayerAId != null).ToList())
+        {
+            _repo.SetByeWinner(bye.Id, bye.PlayerAId.Value);
+            AdvanceWinner(_repo.GetMatch(bye.Id));          // ВАЖНО: перечитанный матч
+        }
+    }
+
+    // ---------- продвижение / откат ----------
+    public void AdvanceWinner(Match match)
+    {
+        if (match.WinnerParticipantId is null) return;
+        var t = _repo.GetTournament(match.TournamentId);
+        if (match.WinnerToMatchId is int wid) PlaceInSlot(match.WinnerParticipantId.Value, wid);
+
+        if (match.LoserParticipantId is int lid)
+        {
+            if (t.Format == TournamentFormat.SingleElimination)
+                _repo.SetParticipantEliminated(lid, true);
+            else if (t.Format == TournamentFormat.DoubleElimination)
+            {
+                int losses = _repo.GetParticipant(lid).Losses + 1;
+                _repo.SetParticipantLosses(lid, losses);
+                if (losses >= 2) _repo.SetParticipantEliminated(lid, true);
+                else if (match.LoserToMatchId is int lmid) PlaceInSlot(lid, lmid);   // <-- проигравший в LB
+            }
+        }
+    }
+
+    public void RemoveAdvance(Match match)
+    {
+        if (match.WinnerParticipantId is int w && match.WinnerToMatchId is int wid) UnplaceFromSlot(w, wid);
+        var t = _repo.GetTournament(match.TournamentId);
+        if (match.LoserParticipantId is int lid)
+        {
+            if (t.Format == TournamentFormat.SingleElimination)
+                _repo.SetParticipantEliminated(lid, false);
+            else if (t.Format == TournamentFormat.DoubleElimination)
+            {
+                if (match.LoserToMatchId is int lmid) UnplaceFromSlot(lid, lmid);
+                int losses = Math.Max(0, _repo.GetParticipant(lid).Losses - 1);
+                _repo.SetParticipantLosses(lid, losses);
+                if (losses < 2) _repo.SetParticipantEliminated(lid, false);
+            }
+        }
+    }
+
+    private void PlaceInSlot(int participantId, int targetId)
+    {
+        var nm = _repo.GetMatch(targetId);
+        if (nm.PlayerAId is null) _repo.SetMatchSlot(targetId, 'A', participantId);
+        else if (nm.PlayerBId is null) _repo.SetMatchSlot(targetId, 'B', participantId);
+        else return;
+        var rf = _repo.GetMatch(targetId);
+        if (rf.State == MatchState.Pending && rf.PlayerAId != null && rf.PlayerBId != null)
+            _repo.UpdateMatchState(targetId, MatchState.Scheduled);
+    }
+
+    private void UnplaceFromSlot(int participantId, int targetId)
+    {
+        var nm = _repo.GetMatch(targetId);
+        if (nm.PlayerAId == participantId) _repo.SetMatchSlot(targetId, 'A', null);
+        else if (nm.PlayerBId == participantId) _repo.SetMatchSlot(targetId, 'B', null);
+        else return;
+        var rf = _repo.GetMatch(targetId);
+        if (rf.State == MatchState.Scheduled && (rf.PlayerAId is null || rf.PlayerBId is null))
+            _repo.UpdateMatchState(targetId, MatchState.Pending);
+    }
+
+    public List<Participant> ChooseByeParticipants(List<Participant> candidates, int count)
+    {
+        var result = new List<Participant>(); var remaining = candidates.ToList();
+        for (int i = 0; i < count && remaining.Count > 0; i++)
+        {
+            int maxPts = remaining.Max(p => p.TournamentPoints);
+            var topPts = remaining.Where(p => p.TournamentPoints == maxPts).ToList();
+            int maxR = (int)topPts.Max(p => p.Rating);
+            var topR = topPts.Where(p => (int)p.Rating == maxR).ToList();
+            var chosen = topR[Rng.Next(topR.Count)];
+            result.Add(chosen); remaining.Remove(chosen);
+        }
+        return result;
+    }
+
+    private static List<Participant> Seed(List<Participant> list)   // змейка: сильный к слабому
+    {
+        var s = new List<Participant>();
+        for (int i = 0; i < list.Count / 2; i++) { s.Add(list[i]); s.Add(list[list.Count - 1 - i]); }
+        return s;
+    }
+    private List<Participant> GetActive(int tid) =>
+        _repo.GetParticipants(tid).Where(p => !p.IsEliminated)
+             .OrderByDescending(p => p.Rating).ThenBy(p => p.Id).ToList();
+    private static int NextPowerOfTwo(int n) { int p = 1; while (p < n) p *= 2; return p; }
+    private static int Log2(int n) { int r = 0; while ((1 << r) < n) r++; return r; }
+}
+
+======================================================================
+ФАЙЛ: Constants.cs
+ПУТЬ: TournamentApp\Core\Constants.cs
+======================================================================
+
+namespace TournamentApp.Core;
+
+/// <summary>Базовые текстовые константы интерфейса и форматов.</summary>
+public static class Constants
+{
+    /// <summary>Базовый рейтинг вновь зарегистрированного игрока (п. 5.1.5 ТЗ).</summary>
+    public const int BaseRating = 1000;
+
+    /// <summary>Коэффициент изменения рейтинга за одну победу/поражение (п. 5.1.19 ТЗ).</summary>
+    public const int RatingDeltaPerMatch = 25;
+
+    /// <summary>Названия форматов, отображаемые в интерфейсе (п. 5.6.2 ТЗ).</summary>
+    public static string FormatName(TournamentFormat format) => format switch
+    {
+        TournamentFormat.SingleElimination => "Single elimination",
+        TournamentFormat.DoubleElimination => "Double elimination",
+        TournamentFormat.RoundRobin => "Round robin",
+        _ => format.ToString()
+    };
+
+    public static string ParticipantTypeName(ParticipantType type) =>
+        type == ParticipantType.Player ? "Игрок" : "Команда";
+
+    public static string StateName(MatchState state) => state switch
+    {
+        MatchState.Pending => "Не сформирован",
+        MatchState.Scheduled => "Запланирован",
+        MatchState.Finished => "Завершён",
+        MatchState.Bye => "Bye (свободный проход)",
+        _ => state.ToString()
+    };
+
+    public static string BracketName(BracketKind kind, int round) => kind switch
+    {
+        BracketKind.Winners => $"Сетка победителей, этап {round}",
+        BracketKind.Losers => $"Сетка проигравших, этап {round}",
+        BracketKind.Final => "Финал",
+        _ => $"Этап {round}"
+    };
+}
+
+
+======================================================================
+ФАЙЛ: Enums.cs
+ПУТЬ: TournamentApp\Core\Enums.cs
+======================================================================
+
+namespace TournamentApp.Core;
+
+/// <summary>Формат проведения турнира (п. 5.1.2 ТЗ).</summary>
+public enum TournamentFormat
+{
+    /// <summary>Одиночный выбывание: проигравший покидает сетку.</summary>
+    SingleElimination,
+
+    /// <summary>Двойное выбывание: поражение отправляет в сетку проигравших.</summary>
+    DoubleElimination,
+
+    /// <summary>Круговая система: каждый играет с каждым.</summary>
+    RoundRobin
+}
+
+/// <summary>Вид участника турнира: игрок или команда (п. 5.1.1 ТЗ).</summary>
+public enum ParticipantType
+{
+    Player,
+    Team
+}
+
+/// <summary>Стадия сетки double elimination.</summary>
+public enum BracketKind
+{
+    /// <summary>Сетка победителей (winners bracket).</summary>
+    Winners,
+
+    /// <summary>Сетка проигравших (losers bracket).</summary>
+    Losers,
+
+    /// <summary>Финал.</summary>
+    Final
+}
+
+/// <summary>Состояние матча.</summary>
+public enum MatchState
+{
+    /// <summary>Матч ещё не сформирован (участники не определены).</summary>
+    Pending,
+
+    /// <summary>Участники определены, результат не зафиксирован.</summary>
+    Scheduled,
+
+    /// <summary>Результат зафиксирован.</summary>
+    Finished,
+
+    /// <summary>Свободный проход (bye). Не считается победой (п. 5.1.14 ТЗ).</summary>
+    Bye
+}
+
+
+======================================================================
+ФАЙЛ: MatchResultService.cs
+ПУТЬ: TournamentApp\Core\MatchResultService.cs
+======================================================================
+
+using TournamentApp.Data;
+
+namespace TournamentApp.Core;
+
+/// <summary>
+/// Модуль обработки результатов матчей (п. 5.1.15 – 5.1.17, 5.1.27 – 5.1.30 ТЗ).
+/// Фиксирует победителя, проигравшего и счёт, обеспечивает исправление результатов
+/// и автоматическое обновление связанных данных турнира.
+/// </summary>
+public class MatchResultService
+{
+    private readonly TournamentRepository _repo;
+    private readonly BracketGenerator _brackets;
+    private readonly RatingCalculator _ratings;
+
+    public MatchResultService(TournamentRepository repo)
+    {
+        _repo = repo;
+        _brackets = new BracketGenerator(repo);
+        _ratings = new RatingCalculator(repo);
+    }
+
+    /// <summary>
+    /// Фиксирует результат матча. Победитель обязателен (п. 5.2.4 ТЗ), счёт необязателен (п. 5.1.16 ТЗ).
+    /// Все изменения выполняются в одной транзакции, чтобы при сбое не осталось частичных данных (п. 5.2.8 ТЗ).
+    /// </summary>
+    public void RecordResult(int matchId, int winnerParticipantId, int loserParticipantId, string? score)
+    {
+        Validator.EnsureMatchResult(winnerParticipantId, loserParticipantId);
+        var normalizedScore = Validator.NormalizeScore(score);
+
+        var match = _repo.GetMatch(matchId);
+        if (match.State == MatchState.Bye || match.State == MatchState.Pending)
+            throw new ValidationException("Нельзя зафиксировать результат матча, участники которого ещё не определены.");
+
+        // Результат должен относиться к реальным участникам этого матча.
+        var participants = _repo.GetParticipants(match.TournamentId);
+        var winner = participants.FirstOrDefault(p => p.Id == winnerParticipantId)
+                     ?? throw new ValidationException("Победитель не является участником данного турнира.");
+        var loser = participants.FirstOrDefault(p => p.Id == loserParticipantId)
+                    ?? throw new ValidationException("Проигравший не является участником данного турнира.");
+
+        bool isRealDuel = match.PlayerAId != null && match.PlayerBId != null;
+        if (!isRealDuel)
+            throw new ValidationException("Результат можно фиксировать только для матча с двумя участниками.");
+
+        if (winner.Id != match.PlayerAId && winner.Id != match.PlayerBId)
+            throw new ValidationException($"«{winner.Name}» не участвует в этом матче.");
+        if (loser.Id != match.PlayerAId && loser.Id != match.PlayerBId)
+            throw new ValidationException($"«{loser.Name}» не участвует в этом матче.");
+
+        using var tx = _repo.BeginTransaction();
+
+        // Если матч уже был завершён — сначала откатываем его влияние (режим исправления результата).
+        if (match.State == MatchState.Finished)
+        {
+            _brackets.RemoveAdvance(match);
+            _ratings.RevertMatchResult(match);
+        }
+
+        _repo.SetMatchResult(matchId, winner.Id, loser.Id, normalizedScore);
+
+        var updated = _repo.GetMatch(matchId);
+        _ratings.ApplyMatchResult(updated);
+        _brackets.AdvanceWinner(updated);
+
+        // Автоматический пересчёт турнирных очков по фактическим победам (п. 5.1.27 ТЗ).
+        foreach (var p in _repo.GetParticipants(match.TournamentId))
+            _ratings.RecalculateTournamentPoints(match.TournamentId, p.Id);
+
+        tx.Commit();
+    }
+
+    /// <summary>Отменяет ранее зафиксированный результат матча (п. 5.1.29 ТЗ).</summary>
+    public void ClearResult(int matchId)
+    {
+        var match = _repo.GetMatch(matchId);
+        if (match.State != MatchState.Finished)
+            throw new ValidationException("Матч не имеет зафиксированного результата.");
+
+        using var tx = _repo.BeginTransaction();
+        _brackets.RemoveAdvance(match);
+        _ratings.RevertMatchResult(match);
+        _repo.ClearMatchResult(matchId);
+
+        foreach (var p in _repo.GetParticipants(match.TournamentId))
+            _ratings.RecalculateTournamentPoints(match.TournamentId, p.Id);
+
+        tx.Commit();
+    }
+
+    /// <summary>
+    /// Полная пересборка сетки турнира без изменения рейтингов игроков
+    /// (используется после добавления/удаления участников).
+    /// </summary>
+    public void RebuildBracket(int tournamentId)
+    {
+        using var tx = _repo.BeginTransaction();
+        _repo.DeleteRoundsAndMatches(tournamentId);
+        _repo.ResetParticipantStates(tournamentId);
+        _brackets.InitializeTournament(tournamentId);
+        tx.Commit();
+    }
+
+    /// <summary>Добавляет участника в турнир с проверкой дублирования наименований (п. 5.2.3 ТЗ).</summary>
+    public Participant AddParticipant(int tournamentId, ParticipantType type, int refId)
+    {
+        var tournament = _repo.GetTournament(tournamentId);
+        if (tournament.ParticipantType != type)
+            throw new ValidationException($"В турнир типа «{Constants.ParticipantTypeName(tournament.ParticipantType)}»" +
+                                          $" нельзя добавить участника типа «{Constants.ParticipantTypeName(type)}».");
+
+        string name = type == ParticipantType.Player ? _repo.GetPlayer(refId).Name : _repo.GetTeam(refId).Name;
+        Validator.RequireName(name, "наименование участника");
+
+        var existing = _repo.GetParticipants(tournamentId);
+        Validator.EnsureNoDuplicateParticipant(existing.Select(p => p.Name), name);
+
+        double rating = type == ParticipantType.Player ? _repo.GetPlayer(refId).Rating : _repo.GetTeam(refId).GetRating();
+        return _repo.AddParticipant(tournamentId, type, refId, name, rating);
+    }
+}
+
+
+======================================================================
+ФАЙЛ: Models.cs
+ПУТЬ: TournamentApp\Core\Models.cs
+======================================================================
+
+namespace TournamentApp.Core;
+
+/// <summary>Игрок — базовая сущность реестра системы. Рейтинг общий для всех турниров (п. 5.1.18 ТЗ).</summary>
+public class Player
+{
+    public int Id { get; set; }
+    public string Name { get; set; } = "";
+    public int Rating { get; set; } = Constants.BaseRating;
+}
+
+/// <summary>Команда, составленная из зарегистрированных игроков (п. 5.1.7 ТЗ).</summary>
+public class Team
+{
+    public int Id { get; set; }
+    public string Name { get; set; } = "";
+
+    /// <summary>Идентификаторы игроков, входящих в состав.</summary>
+    public List<int> MemberPlayerIds { get; set; } = new();
+
+    /// <summary>
+    /// Рейтинг команды = среднее арифметическое текущих рейтингов игроков состава (п. 5.1.21 ТЗ).
+    /// Пустой состав трактуется как рейтинг 0.
+    /// </summary>
+    public double GetRating()
+    {
+        if (MemberRatings.Count == 0) return 0;
+        return Math.Round(MemberRatings.Average(), 2);
+    }
+
+    /// <summary>Рейтинги игроков состава (заполняются репозиторием при загрузке).</summary>
+    public List<int> MemberRatings { get; set; } = new();
+
+    /// <summary>Имена игроков состава (заполняются репозиторием при загрузке).</summary>
+    public List<string> MemberNames { get; set; } = new();
+}
+
+/// <summary>Турнир: название, формат, вид участника.</summary>
+public class Tournament
+{
+    public int Id { get; set; }
+    public string Name { get; set; } = "";
+    public TournamentFormat Format { get; set; }
+    public ParticipantType ParticipantType { get; set; }
+    public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
+}
+
+/// <summary>Участник турнира (ссылка на игрока или команду).</summary>
+public class Participant
+{
+    public int Id { get; set; }
+    public int TournamentId { get; set; }
+
+    /// <summary>Тип участника наследуется от настройки турнира.</summary>
+    public ParticipantType Type { get; set; }
+
+    public int RefId { get; set; }
+
+    /// <summary>Наименование участника (название игрока или команды).</summary>
+    public string Name { get; set; } = "";
+
+    /// <summary>Текущий рейтинг (рейтинг игрока или средний рейтинг команды).</summary>
+    public double Rating { get; set; }
+
+    /// <summary>Количество поражений в формате double elimination.</summary>
+    public int Losses { get; set; }
+
+    /// <summary>Признак выбывания (для single/double elimination).</summary>
+    public bool IsEliminated { get; set; }
+
+    /// <summary>Турнирные очки участника = количество побед в матчах данного турнира (п. 5.1.22 ТЗ).</summary>
+    public int TournamentPoints { get; set; }
+}
+
+/// <summary>Этап турнира (раунд сетки).</summary>
+public class TournamentRound
+{
+    public int Id { get; set; }
+    public int TournamentId { get; set; }
+    public BracketKind Bracket { get; set; }
+
+    /// <summary>Порядковый номер этапа внутри своей сетки, начиная с 1.</summary>
+    public int RoundNumber { get; set; }
+
+    public string Name { get; set; } = "";
+}
+
+/// <summary>Матч турнира. Счёт хранится, но не используется при расчётах (п. 5.1.17 ТЗ).</summary>
+public class Match
+{
+    public int Id { get; set; }
+    public int TournamentId { get; set; }
+    public int RoundId { get; set; }
+
+    /// <summary>Позиция матча в этапе (нумерация с 1).</summary>
+    public int SlotIndex { get; set; }
+
+    public int? PlayerAId { get; set; }
+    public int? PlayerBId { get; set; }
+
+    /// <summary>Ссылка на матч следующего этапа, куда попадает победитель.</summary>
+    public int? WinnerToMatchId { get; set; }
+
+    /// <summary>Ссылка на матч сетки проигравших, куда попадает проигравший (double elimination).</summary>
+    public int? LoserToMatchId { get; set; }
+
+    public int? WinnerParticipantId { get; set; }
+    public int? LoserParticipantId { get; set; }
+
+    /// <summary>Сохранённый счёт матча, например "3:1". Отображается рядом с результатом (п. 5.6.5 ТЗ).</summary>
+    public string Score { get; set; } = "";
+
+    public MatchState State { get; set; } = MatchState.Pending;
+
+    /// <summary>Номер тура для формата round robin.</summary>
+    public int GroupRound { get; set; }
+
+    // Имена участников заполняются репозиторием для отображения в интерфейсе.
+    public string NameA { get; set; } = "";
+    public string NameB { get; set; } = "";
+    public string WinnerName { get; set; } = "";
+    public string LoserName { get; set; } = "";
+    public string RoundName { get; set; } = "";
+}
+
+
+======================================================================
+ФАЙЛ: RatingCalculator.cs
+ПУТЬ: TournamentApp\Core\RatingCalculator.cs
+======================================================================
+
+using TournamentApp.Data;
+
+namespace TournamentApp.Core;
+
+/// <summary>
+/// Модуль расчёта рейтинга и турнирных очков (п. 5.1.18 – 5.1.23 ТЗ).
+/// Рейтинг игрока изменяется только по результатам сыгранных матчей:
+/// победа +Δ, поражение −Δ. Bye не влияет ни на очки, ни на рейтинг (п. 5.1.14, 5.6.4 ТЗ).
+/// Сохранённый счёт матча в расчётах не участвует (п. 5.1.17 ТЗ).
+/// </summary>
+public class RatingCalculator
+{
+    private readonly TournamentRepository _repo;
+
+    public RatingCalculator(TournamentRepository repo) => _repo = repo;
+
+    /// <summary>Изменяет рейтинг реального игрока на указанную дельту.</summary>
+    public void ApplyPlayerDelta(int playerId, int delta)
+    {
+        var player = _repo.GetPlayer(playerId);
+        _repo.SetPlayerRating(playerId, player.Rating + delta);
+    }
+
+    /// <summary>
+    /// Применяет результат завершённого матча: начисляет турнирные очки победителю
+    /// и корректирует рейтинги участников.
+    /// В командном турнире победа команды учитывается как личная победа каждого игрока состава (п. 5.1.20 ТЗ).
+    /// </summary>
+    public void ApplyMatchResult(Match match)
+    {
+        if (match.State != MatchState.Finished || match.WinnerParticipantId is null || match.LoserParticipantId is null)
+            return; // bye и незавершённые матчи не влияют на показатели
+
+        var winner = _repo.GetParticipant(match.WinnerParticipantId.Value);
+        var loser = _repo.GetParticipant(match.LoserParticipantId.Value);
+
+        // Турнирные очки текущего турнира = количество побед в матчах этого турнира (п. 5.1.22 ТЗ).
+        _repo.AddTournamentPoints(winner.Id, +1);
+
+        var tournament = _repo.GetTournament(match.TournamentId);
+        if (tournament.ParticipantType == ParticipantType.Player)
+        {
+            ApplyPlayerDelta(winner.RefId, +Constants.RatingDeltaPerMatch);
+            ApplyPlayerDelta(loser.RefId, -Constants.RatingDeltaPerMatch);
+        }
+        else
+        {
+            foreach (var team in new[] { _repo.GetTeam(winner.RefId), _repo.GetTeam(loser.RefId) })
+                foreach (var playerId in team.MemberPlayerIds)
+                    ApplyPlayerDelta(playerId, team.Id == winner.RefId
+                        ? +Constants.RatingDeltaPerMatch
+                        : -Constants.RatingDeltaPerMatch);
+        }
+
+        RefreshRatings(match.TournamentId);
+    }
+
+    /// <summary>Отменяет влияние результата матча (при исправлении результата — п. 5.1.29, 5.1.30 ТЗ).</summary>
+    public void RevertMatchResult(Match match)
+    {
+        if (match.State != MatchState.Finished || match.WinnerParticipantId is null || match.LoserParticipantId is null)
+            return;
+
+        var winner = _repo.GetParticipant(match.WinnerParticipantId.Value);
+        var loser = _repo.GetParticipant(match.LoserParticipantId.Value);
+
+        _repo.AddTournamentPoints(winner.Id, -1);
+
+        var tournament = _repo.GetTournament(match.TournamentId);
+        if (tournament.ParticipantType == ParticipantType.Player)
+        {
+            ApplyPlayerDelta(winner.RefId, -Constants.RatingDeltaPerMatch);
+            ApplyPlayerDelta(loser.RefId, +Constants.RatingDeltaPerMatch);
+        }
+        else
+        {
+            foreach (var team in new[] { _repo.GetTeam(winner.RefId), _repo.GetTeam(loser.RefId) })
+                foreach (var playerId in team.MemberPlayerIds)
+                    ApplyPlayerDelta(playerId, team.Id == winner.RefId
+                        ? -Constants.RatingDeltaPerMatch
+                        : +Constants.RatingDeltaPerMatch);
+        }
+
+        RefreshRatings(match.TournamentId);
+    }
+
+    /// <summary>
+    /// Обновляет отображаемые рейтинги участников турнира: для игроков — текущий рейтинг,
+    /// для команд — среднее арифметическое рейтингов состава (п. 5.1.21 ТЗ).
+    /// </summary>
+    public void RefreshRatings(int tournamentId)
+    {
+        var tournament = _repo.GetTournament(tournamentId);
+        foreach (var p in _repo.GetParticipants(tournamentId))
+        {
+            double rating = tournament.ParticipantType == ParticipantType.Player
+                ? _repo.GetPlayer(p.RefId).Rating
+                : _repo.GetTeam(p.RefId).GetRating();
+
+            if (Math.Abs(rating - p.Rating) > double.Epsilon)
+                _repo.SetParticipantRating(p.Id, rating);
+        }
+    }
+
+    /// <summary>Пересчитывает турнирные очки участника как фактическое число его побед в турнире.</summary>
+    public void RecalculateTournamentPoints(int tournamentId, int participantId)
+    {
+        int wins = _repo.CountWins(tournamentId, participantId);
+        _repo.SetTournamentPoints(participantId, wins);
+    }
+}
+
+
+======================================================================
+ФАЙЛ: TournamentBoardRenderer.cs
+ПУТЬ: TournamentApp\Core\TournamentBoardRenderer.cs
+======================================================================
+
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Shapes;
+using TournamentApp.Core;
+using TournamentApp.ViewModels;
+
+namespace TournamentApp.Core;
+
+public sealed class BoardView
+{
+    public UIElement Root { get; set; } = new TextBlock();
+    public Dictionary<int, Border> MatchBorders { get; } = new();
+}
+
+public static class TournamentBoardRenderer
+{
+    
+    private static Brush B(string h){ var b=new SolidColorBrush((Color)ColorConverter.ConvertFromString(h)); b.Freeze(); return b; }
+    private static readonly Brush BrHeader=B("#E3F2FD"), BrDiag=B("#ECEFF1"), BrWin=B("#E8F5E9"),
+        BrPend=B("#F5F5F5"), BrBrd=B("#BBBBBB"), BrAcc=B("#0078D7"), BrChamp=B("#FFF8E1"),
+        BrChampB=B("#C9A227"), BrLine=B("#888888"), BrTitle=B("#8A8A00"), BrGreen=B("#1B5E20"), BrRed=B("#B71C1C");
+
+    public static BoardView Build(MainViewModel vm, Action<MatchRow> open)
+    {
+        var v = new BoardView();
+        if (vm.SelectedTournament is null || vm.Participants.Count == 0)
+        { v.Root = new TextBlock { Text="Добавьте участников — сетка появится здесь.", FontSize=14, Foreground=Brushes.Gray, Margin=new Thickness(12) }; return v; }
+        v.Root = vm.IsRoundRobin ? BuildMatrix(vm, v, open) : BuildBrackets(vm, v, open);
+        return v;
+    }
+
+    // ===================== МАТРИЦА (перспектива строкового участника) =====================
+    private static UIElement BuildMatrix(MainViewModel vm, BoardView v, Action<MatchRow> open)
+    {
+        var rows = vm.Matches.ToDictionary(m => m.Id);
+        var matches = vm.Repository.GetMatches(vm.SelectedTournament!.Id);
+var plist = vm.Participants.OrderBy(p => p.Id).ToList();
+var names = plist.Select(p => p.Name).ToList();
+var ids = plist.Select(p => p.Id).ToList();
+int n = ids.Count;
+
+        var outer = new StackPanel { Margin = new Thickness(8) };
+        outer.Children.Add(Txt("Матрица встреч (каждый с каждым)", 18, true, align: TextAlignment.Left));
+        outer.Children.Add(Txt("Счёт в клетке показан с точки зрения участника строки: «свои : чужие». Красный = поражение, зелёный = победа.", 12, fg: Brushes.Gray, align: TextAlignment.Left));
+
+        var g = new Grid { Margin = new Thickness(0,8,0,0), HorizontalAlignment = HorizontalAlignment.Left };
+        g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(180) });
+        for (int j=0;j<n;j++) g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(120) });
+        g.RowDefinitions.Add(new RowDefinition { Height = new GridLength(52) });
+        for (int i=0;i<n;i++) g.RowDefinitions.Add(new RowDefinition { Height = new GridLength(50) });
+
+        g.Children.Add(Put(Frame(Txt("Участник ↓ / соперник →",11,true), BrHeader),0,0));
+        for (int j=0;j<n;j++) g.Children.Add(Put(Frame(Txt(names[j],11,true), BrHeader), j+1,0, tip:names[j]));
+        for (int i=0;i<n;i++) g.Children.Add(Put(Frame(Txt(names[i],11,true,align:TextAlignment.Left), BrHeader),0,i+1, tip:names[i]));
+
+        for (int i=0;i<n;i++) for (int j=0;j<n;j++)
+        {
+            if (i==j){ g.Children.Add(Put(Frame(Txt("×",12,true,Brushes.Gray), BrDiag), j+1,i+1)); continue; }
+            var m = matches.FirstOrDefault(x =>
+                (x.PlayerAId==ids[i]&&x.PlayerBId==ids[j])||(x.PlayerAId==ids[j]&&x.PlayerBId==ids[i]));
+            Border cell;
+            if (m is null){ cell = Frame(Txt("",11), BrPend); }
+            else if (m.State==MatchState.Finished)
+            {
+                var sp = (m.Score??":").Split(':');
+                int sa = sp.Length==2 && int.TryParse(sp[0], out var x1)?x1:0;
+                int sb = sp.Length==2 && int.TryParse(sp[1], out var x2)?x2:0;
+                bool iIsA = m.PlayerAId==ids[i];
+                int mine = iIsA?sa:sb, opp = iIsA?sb:sa;
+                bool win = mine>opp;
+                cell = Frame(Txt($"{mine} : {opp}",12,true, win?BrGreen:BrRed), win?BrWin:B("#FFEBEE"), BrAcc, 1.5);
+                Wire(cell, rows, m.Id, open, $"{names[i]} — {names[j]}: {mine}:{opp} ({(win?"победа":"поражение")})");
+            }
+            else if (m.State==MatchState.Scheduled)
+            {
+                cell = Frame(Txt("ввести результат",11,false,Brushes.Gray), Brushes.White, BrAcc, 1.5);
+                Wire(cell, rows, m.Id, open, $"{names[i]} — {names[j]}: результат не введён");
+            }
+            else cell = Frame(Txt("",11), BrPend);
+            g.Children.Add(Put(cell, j+1, i+1));
+        }
+        outer.Children.Add(g);
+        return outer;
+    }
+    private static void Wire(Border c, Dictionary<int,MatchRow> rows, int id, Action<MatchRow> open, string tip)
+    { c.Cursor=Cursors.Hand; c.ToolTip=tip; c.MouseLeftButtonUp+=(_,_)=>open(rows[id]); rows.TryGetValue(id, out var r); if(r!=null) c.Tag=r; }
+
+    // ===================== ELIMINATION (Canvas, T-коннекторы) =====================
+    private static UIElement BuildBrackets(MainViewModel vm, BoardView v, Action<MatchRow> open)
+    {
+        var rows = vm.Matches.ToDictionary(m=>m.Id);
+        int tid = vm.SelectedTournament!.Id;
+        var rounds = vm.Repository.GetRounds(tid);
+        var all = vm.Repository.GetMatches(tid);
+        var outer = new StackPanel { Margin = new Thickness(8) };
+        outer.Children.Add(Txt("Турнирная сетка",18,true,align:TextAlignment.Left));
+        outer.Children.Add(Txt("Клик по карточке — ввод/исправление результата.",12,fg:Brushes.Gray,align:TextAlignment.Left));
+
+        var kinds = new[]{BracketKind.Winners,BracketKind.Losers,BracketKind.Final}.Where(k=>rounds.Any(r=>r.Bracket==k)).ToList();
+        for (int s=0;s<kinds.Count;s++)
+        {
+            var sr = rounds.Where(r=>r.Bracket==kinds[s]).OrderBy(r=>r.RoundNumber).ToList();
+            string? head = kinds[s] switch
+            {
+                BracketKind.Losers => "Сетка проигравших (lower bracket)",
+                BracketKind.Final => "Гранд-финал",
+                _ => vm.SelectedTournament.Format==TournamentFormat.DoubleElimination ? "Сетка победителей (upper bracket)" : null
+            };
+            if (head!=null) outer.Children.Add(Txt(head,15,true,BrTitle,TextAlignment.Left));
+            outer.Children.Add(BuildSectionCanvas(sr, all, rows, v, open, withChampion: s==kinds.Count-1));
+        }
+        return outer;
+    }
+
+    private const double MW=210, MH=58, GH=84, GV=26, HDR=28, PAD=12;
+
+    private static UIElement BuildSectionCanvas(List<TournamentRound> sr, List<Match> all,
+        Dictionary<int,MatchRow> rows, BoardView v, Action<MatchRow> open, bool withChampion)
+    {
+        var rm = sr.Select(r => all.Where(m=>m.RoundId==r.Id).OrderBy(m=>m.SlotIndex).ToList()).ToList();
+        int R = rm.Count; if (R==0) return new TextBlock();
+
+        // раскладка по строкам: round0 плотно с дырками (i*2), далее — центр фидеров
+        var rowOf = new Dictionary<int,int>();
+        var occ = Enumerable.Range(0,R).Select(_=>new HashSet<int>()).ToList();
+        int maxRow=0;
+        for (int r=0;r<R;r++)
+        {
+            int i=0;
+            foreach (var m in rm[r])
+            {
+                var fr = all.Where(x=>(x.WinnerToMatchId==m.Id||x.LoserToMatchId==m.Id)&&rowOf.ContainsKey(x.Id)).Select(x=>rowOf[x.Id]).ToList();
+                int desired = (r==0||fr.Count==0) ? 2*i : (fr.Min()+fr.Max())/2;
+                int row=Math.Max(0,desired); while(!occ[r].Add(row)) row++;
+                rowOf[m.Id]=row; if(row>maxRow) maxRow=row; i++;
+            }
+        }
+
+        double W = PAD*2 + R*MW + (R-1)*GH + (withChampion?GH+MW:0);
+        double H = PAD*2 + HDR + (maxRow+1)*(MH+GV);
+        var canvas = new Canvas { Width=W, Height=H, Background=Brushes.Transparent };
+        Func<int,double> X = r => PAD + r*(MW+GH);
+        Func<int,double> Y = row => PAD + HDR + row*(MH+GV);
+
+        for (int r=0;r<R;r++)
+            canvas.Children.Add(Head(sr[r].Name, X(r), MW));
+        if (withChampion) canvas.Children.Add(Head("Чемпион", X(R), MW));
+
+        for (int r=0;r<R;r++) foreach (var m in rm[r])
+        {
+            double x=X(r), y=Y(rowOf[m.Id]);
+            var card = MatchBorder(m, rows, v, open);
+            Canvas.SetLeft(card,x); Canvas.SetTop(card,y); card.Width=MW; card.Height=MH;
+            canvas.Children.Add(card);
+
+            if (r>0)
+            {
+                var fd = all.Where(x2=>(x2.WinnerToMatchId==m.Id||x2.LoserToMatchId==m.Id)&&rowOf.ContainsKey(x2.Id)).ToList();
+                if (fd.Count>0)
+                {
+                    double xc = X(r-1)+MW+GH/2;             // ось коннектора
+                    double yt = y+MH/2;
+                    foreach (var f in fd)
+                    {
+                        double yf = Y(rowOf[f.Id])+MH/2;
+                        canvas.Children.Add(HLine(X(r-1)+MW, xc, yf));   // хвостик фидера ДО оси
+                    }
+                    double ymin = fd.Min(f=>Y(rowOf[f.Id]))+MH/2;
+                    double ymax = fd.Max(f=>Y(rowOf[f.Id]))+MH/2;
+                    canvas.Children.Add(VLine(xc, ymin, ymax));          // вертикаль по оси
+                    canvas.Children.Add(HLine(xc, x, yt));               // к цели ОТ оси
+                }
+            }
+        }
+
+if (withChampion)
+{
+    var last = rm[R - 1].FirstOrDefault();
+    double xch = X(R);                                  // левый край колонки чемпиона (без +GH)
+    double ych = last != null ? Y(rowOf[last.Id]) : Y(0);
+    string nm = last is { State: MatchState.Finished } ? last.WinnerName : "—";
+    var box = Frame(new StackPanel { Children = { Txt("Чемпион", 10, true, Brushes.Gray), Txt(nm, 13, true) } },
+        BrChamp, BrChampB, 2);
+    Canvas.SetLeft(box, xch);
+    Canvas.SetTop(box, ych);
+    box.Width = MW;
+    box.Height = MH;
+    canvas.Children.Add(box);
+
+    if (last != null)
+    {
+
+        double ymid = ych + MH / 2;
+        canvas.Children.Add(HLine(X(R - 1) + MW, xch, ymid));
+    }
+}
+        return canvas;
+    }
+
+    private static Border MatchBorder(Match m, Dictionary<int,MatchRow> rows, BoardView v, Action<MatchRow> open)
+    {
+        var sp = new StackPanel();
+        string names = m.State switch
+        {
+            MatchState.Bye => $"{m.NameA} — bye (проход)",
+            MatchState.Pending when m.NameA.Length==0&&m.NameB.Length==0 => "ожидание соперников",
+            _ => $"{m.NameA} — {m.NameB}"
+        };
+        sp.Children.Add(Txt(names,12,true,align:TextAlignment.Left));
+        string res = m.State switch
+        {
+            MatchState.Finished => $"победил: {m.WinnerName}" + (string.IsNullOrEmpty(m.Score)?"":$"  [{m.NameA} {m.Score} {m.NameB}]"),
+            MatchState.Bye => "без игры",
+            MatchState.Scheduled => "введите счёт",
+            _ => ""
+        };
+        if (res.Length>0) sp.Children.Add(Txt(res,10,fg:Brushes.Gray,align:TextAlignment.Left));
+        bool click = m.State is MatchState.Scheduled or MatchState.Finished;
+        var b = new Border{
+            Background = m.State==MatchState.Finished?BrWin:Brushes.White,
+            BorderBrush = click?BrAcc:BrBrd, BorderThickness=new Thickness(click?1.5:1),
+            CornerRadius=new CornerRadius(5), Padding=new Thickness(8,4,8,4), Child=sp,
+            ToolTip=$"{m.RoundName}. {names}. {Res(m)}"
+        };
+        b.Tag=(b.BorderBrush,b.BorderThickness);
+        if (click){ b.Cursor=Cursors.Hand; b.MouseLeftButtonUp+=(_,_)=>{ if(rows.TryGetValue(m.Id,out var r)) open(r); }; v.MatchBorders[m.Id]=b; }
+        else if (m.State==MatchState.Pending) b.Opacity=0.75;
+        return b;
+    }
+
+    // ---------- примитивы ----------
+    private static Line HLine(double x1,double x2,double y)=>new Line{X1=x1,X2=x2,Y1=y,Y2=y,Stroke=BrLine,StrokeThickness=2};
+    private static Line VLine(double x,double y1,double y2)=>new Line{X1=x,X2=x,Y1=y1,Y2=y2,Stroke=BrLine,StrokeThickness=2};
+    private static TextBlock Head(string t, double x, double w)
+{
+    var tb = Txt(t, 11, true, BrTitle, TextAlignment.Left);
+    tb.Width = w;
+    Canvas.SetLeft(tb, x);
+    Canvas.SetTop(tb, PAD);
+    return tb;
+}    private static TextBlock Txt(string t,double s=11,bool bold=false,Brush? fg=null,TextAlignment align=TextAlignment.Center)=>new(){
+        Text=t,FontSize=s,FontWeight=bold?FontWeights.SemiBold:FontWeights.Normal,Foreground=fg??Brushes.Black,
+        TextAlignment=align,TextWrapping=TextWrapping.Wrap,VerticalAlignment=VerticalAlignment.Center,
+        HorizontalAlignment=align==TextAlignment.Left?HorizontalAlignment.Left:HorizontalAlignment.Center};
+    private static Border Frame(UIElement c,Brush bg,Brush? bd=null,double th=1)=>new(){
+        Background=bg,BorderBrush=bd??BrBrd,BorderThickness=new Thickness(th),CornerRadius=new CornerRadius(4),
+        Margin=new Thickness(2),Padding=new Thickness(5),Child=c,Tag=(bd??BrBrd,new Thickness(th))};
+    private static FrameworkElement Put(FrameworkElement el,int col,int row,int span=1,string? tip=null){
+        Grid.SetColumn(el,col);Grid.SetRow(el,row);if(span>1)Grid.SetRowSpan(el,span);if(tip!=null)el.ToolTip=tip;return el;}
+    private static string Res(Match m)=>m.State switch{
+        MatchState.Finished=>$"Победил {m.WinnerName}; счёт {m.NameA} {m.Score} {m.NameB}",
+        MatchState.Bye=>"Проход без игры",_=>"Результат не введён"};
+}
+
+======================================================================
+ФАЙЛ: Validator.cs
+ПУТЬ: TournamentApp\Core\Validator.cs
+======================================================================
+
+namespace TournamentApp.Core;
+
+/// <summary>Исключение корректности данных (модуль проверки данных, раздел 5.2 ТЗ).</summary>
+public class ValidationException : Exception
+{
+    public ValidationException(string message) : base(message) { }
+}
+
+/// <summary>
+/// Модуль проверки данных: проверяет корректность пользовательского ввода,
+/// наличие обязательных наименований и отсутствие дублирования участников.
+/// </summary>
+public static class Validator
+{
+    /// <summary>Проверяет обязательное идентифицирующее наименование (п. 5.2.2 ТЗ).</summary>
+    public static string RequireName(string? value, string caption)
+    {
+        var trimmed = (value ?? "").Trim();
+        if (trimmed.Length == 0)
+            throw new ValidationException($"Не указано обязательное наименование: {caption.ToLowerInvariant()}.");
+        if (trimmed.Length > 100)
+            throw new ValidationException($"Наименование «{caption.ToLowerInvariant()}» не должно превышать 100 символов.");
+        return trimmed;
+    }
+
+    /// <summary>Проверяет название турнира (п. 5.1.1, 5.2.2 ТЗ).</summary>
+    public static string RequireTournamentName(string? value) => RequireName(value, "название турнира");
+
+    /// <summary>Проверяет имя игрока (п. 5.1.4, 5.2.2 ТЗ).</summary>
+    public static string RequirePlayerName(string? value) => RequireName(value, "имя игрока");
+
+    /// <summary>Проверяет название команды (п. 5.1.7, 5.2.2 ТЗ).</summary>
+    public static string RequireTeamName(string? value) => RequireName(value, "название команды");
+
+    /// <summary>Запрещает дублирование наименований участников в пределах одного турнира (п. 5.2.3 ТЗ).</summary>
+    public static void EnsureNoDuplicateParticipant(IEnumerable<string> existingNames, string newName)
+    {
+        if (existingNames.Any(n => string.Equals(n, newName, StringComparison.OrdinalIgnoreCase)))
+            throw new ValidationException($"Участник с наименованием «{newName}» уже добавлен в этот турнир.");
+    }
+
+    /// <summary>Запрещает дублирование имён игроков в общем реестре.</summary>
+    public static void EnsureNoDuplicatePlayerName(IEnumerable<string> existingNames, string newName)
+    {
+        if (existingNames.Any(n => string.Equals(n, newName, StringComparison.OrdinalIgnoreCase)))
+            throw new ValidationException($"Игрок с именем «{newName}» уже зарегистрирован в системе.");
+    }
+
+    /// <summary>Запрещает дублирование названий команд в общем реестре.</summary>
+    public static void EnsureNoDuplicateTeamName(IEnumerable<string> existingNames, string newName)
+    {
+        if (existingNames.Any(n => string.Equals(n, newName, StringComparison.OrdinalIgnoreCase)))
+            throw new ValidationException($"Команда с названием «{newName}» уже зарегистрирована в системе.");
+    }
+
+    /// <summary>Команда должна иметь хотя бы одного игрока в составе (п. 5.1.7 ТЗ).</summary>
+    public static void EnsureTeamHasMembers(IReadOnlyList<int> memberIds)
+    {
+        if (memberIds.Count == 0)
+            throw new ValidationException("Состав команды должен содержать хотя бы одного зарегистрированного игрока.");
+    }
+
+    /// <summary>Матч должен иметь победителя и проигравшего, различные между собой (п. 5.2.4 ТЗ).</summary>
+    public static void EnsureMatchResult(int? winnerId, int? loserId)
+    {
+        if (winnerId is null || winnerId <= 0)
+            throw new ValidationException("Результат матча не может быть сохранён без указания победителя.");
+        if (loserId is null || loserId <= 0)
+            throw new ValidationException("Результат матча не может быть сохранён без указания проигравшего.");
+        if (winnerId == loserId)
+            throw new ValidationException("Победитель и проигравший должны быть разными участниками матча.");
+    }
+
+    /// <summary>
+    /// Счёт матча необязателен; если указан — должен иметь вид «число:число» (п. 5.1.16 ТЗ).
+    /// Сохранённый счёт никогда не используется для определения победителя (п. 5.1.17 ТЗ).
+    /// </summary>
+    public static string NormalizeScore(string? value)
+    {
+        var trimmed = (value ?? "").Trim().Replace('.', ':').Replace('-', ':');
+        if (trimmed.Length == 0) return "";
+        var parts = trimmed.Split(':', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        if (parts.Length != 2 || !int.TryParse(parts[0], out var a) || !int.TryParse(parts[1], out var b) || a < 0 || b < 0)
+            throw new ValidationException("Счёт матча должен быть указан в формате «числа через двоеточие», например 3:1.");
+        return $"{a}:{b}";
+    }
+        /// <summary>Запрещает удаление сущности, если она используется в активных турнирах.</summary>
+    public static void EnsureEntityNotUsedInTournaments(bool isUsed, string entityType, string entityName)
+    {
+        if (isUsed)
+            throw new ValidationException($"Нельзя удалить {entityType.ToLower()} «{entityName}», так как он(а) участвует в одном из турниров. Сначала исключите участника из турнира.");
+    }
+}
+
+
+======================================================================
+ФАЙЛ: Db.cs
+ПУТЬ: TournamentApp\Data\Db.cs
+======================================================================
+
+using System.IO;
+using Microsoft.Data.Sqlite;
+
+namespace TournamentApp.Data;
+
+/// <summary>
+/// Модуль хранения данных: локальная встраиваемая СУБД SQLite (единый файл, без сервера — п. 5.5.8 ТЗ).
+/// Структура обеспечивает раздельное хранение турниров, игроков, команд, составов, матчей и рейтингов (п. 5.5.3 ТЗ).
+/// </summary>
+public class Db
+{
+    private readonly string _connectionString;
+
+    public static string DefaultPath =>
+        Path.Combine(AppContext.BaseDirectory, "tournaments.db");
+
+    public Db(string? path = null)
+    {
+        path ??= DefaultPath;
+        var builder = new SqliteConnectionStringBuilder
+        {
+            DataSource = path,
+            ForeignKeys = true,
+            Mode = SqliteOpenMode.ReadWriteCreate
+        };
+        _connectionString = builder.ToString();
+        CreateSchema();
+    }
+
+    public SqliteConnection Open()
+    {
+        var connection = new SqliteConnection(_connectionString);
+        connection.Open();
+        // WAL + нормальная синхронизация: данные, сохранённые до завершённой операции записи,
+        // остаются доступными после сбоя приложения (п. 5.2.8 ТЗ).
+        using var cmd = connection.CreateCommand();
+        cmd.CommandText = "PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;";
+        cmd.ExecuteNonQuery();
+        return connection;
+    }
+
+    private void CreateSchema()
+    {
+        using var connection = Open();
+        using var cmd = connection.CreateCommand();
+        cmd.CommandText = @"
+        CREATE TABLE IF NOT EXISTS players (
+            id          INTEGER PRIMARY KEY AUTOINCREMENT,
+            name        TEXT NOT NULL UNIQUE,
+            rating      INTEGER NOT NULL DEFAULT 1000   -- текущий рейтинг игрока, общий для всех турниров
+        );
+
+        CREATE TABLE IF NOT EXISTS teams (
+            id          INTEGER PRIMARY KEY AUTOINCREMENT,
+            name        TEXT NOT NULL UNIQUE
+        );
+
+        CREATE TABLE IF NOT EXISTS team_members (
+            team_id     INTEGER NOT NULL REFERENCES teams(id) ON DELETE CASCADE,
+            player_id   INTEGER NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+            PRIMARY KEY (team_id, player_id)
+        );
+
+        CREATE TABLE IF NOT EXISTS tournaments (
+            id              INTEGER PRIMARY KEY AUTOINCREMENT,
+            name            TEXT NOT NULL UNIQUE,
+            format          INTEGER NOT NULL,           -- 0 single elimination, 1 double elimination, 2 round robin
+            participant_type INTEGER NOT NULL,          -- 0 игрок, 1 команда
+            created_at_utc  TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS participants (
+            id              INTEGER PRIMARY KEY AUTOINCREMENT,
+            tournament_id   INTEGER NOT NULL REFERENCES tournaments(id) ON DELETE CASCADE,
+            type            INTEGER NOT NULL,
+            ref_id          INTEGER NOT NULL,
+            name            TEXT NOT NULL,              -- наименования уникальны в пределах турнира (п. 5.2.3 ТЗ)
+            rating          REAL NOT NULL DEFAULT 0,
+            losses          INTEGER NOT NULL DEFAULT 0,
+            is_eliminated   INTEGER NOT NULL DEFAULT 0,
+            tournament_points INTEGER NOT NULL DEFAULT 0,
+            UNIQUE (tournament_id, name)
+        );
+
+        CREATE TABLE IF NOT EXISTS rounds (
+            id              INTEGER PRIMARY KEY AUTOINCREMENT,
+            tournament_id   INTEGER NOT NULL REFERENCES tournaments(id) ON DELETE CASCADE,
+            bracket         INTEGER NOT NULL,           -- 0 победители, 1 проигравшие, 2 финал
+            round_number    INTEGER NOT NULL,
+            name            TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS matches (
+            id                  INTEGER PRIMARY KEY AUTOINCREMENT,
+            tournament_id       INTEGER NOT NULL REFERENCES tournaments(id) ON DELETE CASCADE,
+            round_id            INTEGER NOT NULL REFERENCES rounds(id) ON DELETE CASCADE,
+            slot_index          INTEGER NOT NULL DEFAULT 1,
+            player_a_id         INTEGER REFERENCES participants(id) ON DELETE SET NULL,
+            player_b_id         INTEGER REFERENCES participants(id) ON DELETE SET NULL,
+            winner_to_match_id  INTEGER REFERENCES matches(id) ON DELETE SET NULL,
+            loser_to_match_id   INTEGER REFERENCES matches(id) ON DELETE SET NULL,
+            winner_participant_id INTEGER REFERENCES participants(id) ON DELETE SET NULL,
+            loser_participant_id  INTEGER REFERENCES participants(id) ON DELETE SET NULL,
+            score               TEXT NOT NULL DEFAULT '',   -- хранится только для отображения (п. 5.1.17 ТЗ)
+            state               INTEGER NOT NULL DEFAULT 0,
+            group_round         INTEGER NOT NULL DEFAULT 0
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_matches_tournament ON matches(tournament_id);
+        CREATE INDEX IF NOT EXISTS idx_participants_tournament ON participants(tournament_id);
+        ";
+        cmd.ExecuteNonQuery();
+    }
+}
+
+
+======================================================================
+ФАЙЛ: TournamentRepository.cs
+ПУТЬ: TournamentApp\Data\TournamentRepository.cs
+======================================================================
+
+using System.Globalization;
+using Microsoft.Data.Sqlite;
+using TournamentApp.Core;
+
+namespace TournamentApp.Data;
+
+/// <summary>
+/// Репозиторий модуля хранения данных. Инкапсулирует SQL-доступ к SQLite,
+/// обеспечивает целостность связанных данных (п. 5.5.4 ТЗ) и восстановление
+/// состояния при повторном запуске приложения (п. 5.5.5 ТЗ).
+/// </summary>
+public class TournamentRepository
+{
+    private readonly Db _db;
+    private SqliteTransaction? _currentTransaction;
+
+    public TournamentRepository(Db db) => _db = db;
+
+    // ------------------------------------------------------------------
+    // Транзакции (п. 5.2.8 ТЗ)
+    // ------------------------------------------------------------------
+
+    public TransactionScope BeginTransaction()
+    {
+        if (_currentTransaction is not null)
+            throw new InvalidOperationException("Транзакция уже начата.");
+        var connection = _db.Open();
+        _currentTransaction = connection.BeginTransaction();
+        return new TransactionScope(this);
+    }
+
+    internal bool IsInTransaction => _currentTransaction is not null;
+
+    internal void CommitCurrent()
+    {
+        if (_currentTransaction is null) return;
+        // ИСПРАВЛЕНИЕ NRE: Сохраняем ссылку на соединение ДО вызова Commit
+        var conn = _currentTransaction.Connection; 
+        try
+        {
+            _currentTransaction.Commit();
+        }
+        finally
+        {
+            _currentTransaction.Dispose();
+            _currentTransaction = null;
+            conn?.Dispose();
+        }
+    }
+
+    internal void RollbackCurrent()
+    {
+        if (_currentTransaction is null) return;
+        // ИСПРАВЛЕНИЕ NRE: Сохраняем ссылку на соединение ДО вызова Rollback
+        var conn = _currentTransaction.Connection;
+        try
+        {
+            _currentTransaction.Rollback();
+        }
+        finally
+        {
+            _currentTransaction.Dispose();
+            _currentTransaction = null;
+            conn?.Dispose();
+        }
+    }
+
+    public sealed class TransactionScope : IDisposable
+    {
+        private readonly TournamentRepository _repo;
+        private bool _committed;
+
+        internal TransactionScope(TournamentRepository repo) => _repo = repo;
+
+        public void Commit()
+        {
+            _repo.CommitCurrent();
+            _committed = true;
+        }
+
+        public void Dispose()
+        {
+            if (!_committed) _repo.RollbackCurrent();
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Умная обертка для команд: предотвращает утечку соединений
+    // ------------------------------------------------------------------
+    
+    private readonly struct CommandScope : IDisposable
+    {
+        private readonly SqliteConnection _connection;
+        private readonly bool _ownsConnection;
+        public SqliteCommand Command { get; }
+
+        public CommandScope(TournamentRepository repo, string sql)
+        {
+            if (repo._currentTransaction != null)
+            {
+                _connection = repo._currentTransaction.Connection;
+                _ownsConnection = false;
+            }
+            else
+            {
+                _connection = repo._db.Open();
+                _ownsConnection = true;
+            }
+            Command = _connection.CreateCommand();
+            Command.CommandText = sql;
+            if (repo._currentTransaction != null)
+                Command.Transaction = repo._currentTransaction;
+        }
+
+        public void Dispose()
+        {
+            Command.Dispose();
+            if (_ownsConnection)
+                _connection.Dispose();
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Игроки (п. 5.1.4, 5.1.5, 5.1.18 ТЗ)
+    // ------------------------------------------------------------------
+
+    public Player AddPlayer(string name)
+    {
+        Validator.EnsureNoDuplicatePlayerName(GetAllPlayers().Select(p => p.Name), name);
+        using var scope = new CommandScope(this, "INSERT INTO players(name, rating) VALUES ($n, $r); SELECT last_insert_rowid();");
+        var cmd = scope.Command;
+        cmd.Parameters.AddWithValue("$n", name);
+        cmd.Parameters.AddWithValue("$r", Constants.BaseRating);
+        var id = Convert.ToInt32(cmd.ExecuteScalar());
+        return new Player { Id = id, Name = name, Rating = Constants.BaseRating };
+    }
+
+    public List<Player> GetAllPlayers()
+    {
+        var list = new List<Player>();
+        using var scope = new CommandScope(this, "SELECT id, name, rating FROM players ORDER BY name COLLATE NOCASE");
+        using var reader = scope.Command.ExecuteReader();
+        while (reader.Read())
+            list.Add(new Player
+            {
+                Id = reader.GetInt32(0),
+                Name = reader.GetString(1),
+                Rating = reader.GetInt32(2)
+            });
+        return list;
+    }
+
+    public Player GetPlayer(int id)
+    {
+        using var scope = new CommandScope(this, "SELECT id, name, rating FROM players WHERE id=$id");
+        scope.Command.Parameters.AddWithValue("$id", id);
+        using var reader = scope.Command.ExecuteReader();
+        if (!reader.Read()) throw new ValidationException($"Игрок с идентификатором {id} не найден.");
+        return new Player { Id = reader.GetInt32(0), Name = reader.GetString(1), Rating = reader.GetInt32(2) };
+    }
+
+    public void SetPlayerRating(int playerId, int rating)
+    {
+        using var scope = new CommandScope(this, "UPDATE players SET rating=$r WHERE id=$id");
+        scope.Command.Parameters.AddWithValue("$r", rating);
+        scope.Command.Parameters.AddWithValue("$id", playerId);
+        scope.Command.ExecuteNonQuery();
+    }
+
+    // ------------------------------------------------------------------
+    // Команды и составы (п. 5.1.7, 5.1.8, 5.1.21 ТЗ)
+    // ------------------------------------------------------------------
+
+    public Team AddTeam(string name, IReadOnlyList<int> memberIds)
+    {
+        Validator.EnsureTeamHasMembers(memberIds);
+        Validator.EnsureNoDuplicateTeamName(GetAllTeams().Select(t => t.Name), name);
+
+        using var scope = new CommandScope(this, "INSERT INTO teams(name) VALUES ($n); SELECT last_insert_rowid();");
+        scope.Command.Parameters.AddWithValue("$n", name);
+        var id = Convert.ToInt32(scope.Command.ExecuteScalar());
+
+        foreach (var pid in memberIds.Distinct())
+        {
+            using var insScope = new CommandScope(this, "INSERT INTO team_members(team_id, player_id) VALUES ($t, $p)");
+            insScope.Command.Parameters.AddWithValue("$t", id);
+            insScope.Command.Parameters.AddWithValue("$p", pid);
+            insScope.Command.ExecuteNonQuery();
+        }
+        return GetTeam(id);
+    }
+
+    public void UpdateTeamMembers(int teamId, IReadOnlyList<int> memberIds)
+    {
+        Validator.EnsureTeamHasMembers(memberIds);
+        using (var delScope = new CommandScope(this, "DELETE FROM team_members WHERE team_id=$t"))
+        {
+            delScope.Command.Parameters.AddWithValue("$t", teamId);
+            delScope.Command.ExecuteNonQuery();
+        }
+        foreach (var pid in memberIds.Distinct())
+        {
+            using var insScope = new CommandScope(this, "INSERT INTO team_members(team_id, player_id) VALUES ($t, $p)");
+            insScope.Command.Parameters.AddWithValue("$t", teamId);
+            insScope.Command.Parameters.AddWithValue("$p", pid);
+            insScope.Command.ExecuteNonQuery();
+        }
+    }
+
+    public List<Team> GetAllTeams()
+    {
+        var list = new List<Team>();
+        using var scope = new CommandScope(this, "SELECT id, name FROM teams ORDER BY name COLLATE NOCASE");
+        using var reader = scope.Command.ExecuteReader();
+        while (reader.Read())
+            list.Add(new Team { Id = reader.GetInt32(0), Name = reader.GetString(1) });
+        foreach (var team in list)
+            FillTeamMembers(team);
+        return list;
+    }
+
+    public Team GetTeam(int id)
+    {
+        Team team;
+        using (var scope = new CommandScope(this, "SELECT id, name FROM teams WHERE id=$id"))
+        {
+            scope.Command.Parameters.AddWithValue("$id", id);
+            using var reader = scope.Command.ExecuteReader();
+            if (!reader.Read()) throw new ValidationException($"Команда с идентификатором {id} не найдена.");
+            team = new Team { Id = reader.GetInt32(0), Name = reader.GetString(1) };
+        }
+        FillTeamMembers(team);
+        return team;
+    }
+
+    private void FillTeamMembers(Team team)
+    {
+        using var scope = new CommandScope(this,
+            @"SELECT p.id, p.name, p.rating FROM team_members tm
+              JOIN players p ON p.id = tm.player_id
+              WHERE tm.team_id=$t ORDER BY p.name COLLATE NOCASE");
+        scope.Command.Parameters.AddWithValue("$t", team.Id);
+        using var reader = scope.Command.ExecuteReader();
+        while (reader.Read())
+        {
+            team.MemberPlayerIds.Add(reader.GetInt32(0));
+            team.MemberNames.Add(reader.GetString(1));
+            team.MemberRatings.Add(reader.GetInt32(2));
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Турниры (п. 5.1.1 – 5.1.3, 5.1.26 ТЗ)
+    // ------------------------------------------------------------------
+
+    public Tournament CreateTournament(string name, TournamentFormat format, ParticipantType participantType)
+    {
+        using var scope = new CommandScope(this,
+            @"INSERT INTO tournaments(name, format, participant_type, created_at_utc)
+              VALUES ($n, $f, $p, $c); SELECT last_insert_rowid();");
+        var cmd = scope.Command;
+        cmd.Parameters.AddWithValue("$n", name);
+        cmd.Parameters.AddWithValue("$f", (int)format);
+        cmd.Parameters.AddWithValue("$p", (int)participantType);
+        cmd.Parameters.AddWithValue("$c", DateTime.UtcNow.ToString("o", CultureInfo.InvariantCulture));
+        var id = Convert.ToInt32(cmd.ExecuteScalar());
+        return new Tournament
+        {
+            Id = id,
+            Name = name,
+            Format = format,
+            ParticipantType = participantType
+        };
+    }
+
+    public List<Tournament> GetAllTournaments()
+    {
+        var list = new List<Tournament>();
+        using var scope = new CommandScope(this, "SELECT id, name, format, participant_type, created_at_utc FROM tournaments ORDER BY id DESC");
+        using var reader = scope.Command.ExecuteReader();
+        while (reader.Read())
+        {
+            DateTime.TryParse(reader.GetString(4), CultureInfo.InvariantCulture,
+                DateTimeStyles.RoundtripKind, out var created);
+            list.Add(new Tournament
+            {
+                Id = reader.GetInt32(0),
+                Name = reader.GetString(1),
+                Format = (TournamentFormat)reader.GetInt32(2),
+                ParticipantType = (ParticipantType)reader.GetInt32(3),
+                CreatedAtUtc = created
+            });
+        }
+        return list;
+    }
+
+    public Tournament GetTournament(int id)
+    {
+        using var scope = new CommandScope(this, "SELECT id, name, format, participant_type, created_at_utc FROM tournaments WHERE id=$id");
+        scope.Command.Parameters.AddWithValue("$id", id);
+        using var reader = scope.Command.ExecuteReader();
+        if (!reader.Read()) throw new ValidationException($"Турнир с идентификатором {id} не найден.");
+        DateTime.TryParse(reader.GetString(4), CultureInfo.InvariantCulture,
+            DateTimeStyles.RoundtripKind, out var created);
+        return new Tournament
+        {
+            Id = reader.GetInt32(0),
+            Name = reader.GetString(1),
+            Format = (TournamentFormat)reader.GetInt32(2),
+            ParticipantType = (ParticipantType)reader.GetInt32(3),
+            CreatedAtUtc = created
+        };
+    }
+
+    // ------------------------------------------------------------------
+    // Участники турнира (п. 5.1.6, 5.1.23 ТЗ)
+    // ------------------------------------------------------------------
+
+    public Participant AddParticipant(int tournamentId, ParticipantType type, int refId, string name, double rating)
+    {
+        using var scope = new CommandScope(this,
+            @"INSERT INTO participants(tournament_id, type, ref_id, name, rating)
+              VALUES ($t, $ty, $r, $n, $rt); SELECT last_insert_rowid();");
+        var cmd = scope.Command;
+        cmd.Parameters.AddWithValue("$t", tournamentId);
+        cmd.Parameters.AddWithValue("$ty", (int)type);
+        cmd.Parameters.AddWithValue("$r", refId);
+        cmd.Parameters.AddWithValue("$n", name);
+        cmd.Parameters.AddWithValue("$rt", rating);
+        var id = Convert.ToInt32(cmd.ExecuteScalar());
+        return new Participant
+        {
+            Id = id, TournamentId = tournamentId, Type = type, RefId = refId,
+            Name = name, Rating = rating
+        };
+    }
+
+    public List<Participant> GetParticipants(int tournamentId)
+    {
+        var list = new List<Participant>();
+        using var scope = new CommandScope(this,
+            @"SELECT id, tournament_id, type, ref_id, name, rating, losses, is_eliminated, tournament_points
+              FROM participants WHERE tournament_id=$t ORDER BY tournament_points DESC, rating DESC, name");
+        scope.Command.Parameters.AddWithValue("$t", tournamentId);
+        using var reader = scope.Command.ExecuteReader();
+        while (reader.Read())
+            list.Add(new Participant
+            {
+                Id = reader.GetInt32(0),
+                TournamentId = reader.GetInt32(1),
+                Type = (ParticipantType)reader.GetInt32(2),
+                RefId = reader.GetInt32(3),
+                Name = reader.GetString(4),
+                Rating = reader.GetDouble(5),
+                Losses = reader.GetInt32(6),
+                IsEliminated = reader.GetInt32(7) != 0,
+                TournamentPoints = reader.GetInt32(8)
+            });
+        return list;
+    }
+
+    public Participant GetParticipant(int id)
+    {
+        using var scope = new CommandScope(this,
+            @"SELECT id, tournament_id, type, ref_id, name, rating, losses, is_eliminated, tournament_points
+              FROM participants WHERE id=$id");
+        scope.Command.Parameters.AddWithValue("$id", id);
+        using var reader = scope.Command.ExecuteReader();
+        if (!reader.Read()) throw new ValidationException($"Участник с идентификатором {id} не найден.");
+        return new Participant
+        {
+            Id = reader.GetInt32(0),
+            TournamentId = reader.GetInt32(1),
+            Type = (ParticipantType)reader.GetInt32(2),
+            RefId = reader.GetInt32(3),
+            Name = reader.GetString(4),
+            Rating = reader.GetDouble(5),
+            Losses = reader.GetInt32(6),
+            IsEliminated = reader.GetInt32(7) != 0,
+            TournamentPoints = reader.GetInt32(8)
+        };
+    }
+
+    public void SetParticipantRating(int participantId, double rating)
+    {
+        using var scope = new CommandScope(this, "UPDATE participants SET rating=$r WHERE id=$id");
+        scope.Command.Parameters.AddWithValue("$r", rating);
+        scope.Command.Parameters.AddWithValue("$id", participantId);
+        scope.Command.ExecuteNonQuery();
+    }
+
+    public void SetParticipantLosses(int participantId, int losses)
+    {
+        using var scope = new CommandScope(this, "UPDATE participants SET losses=$l WHERE id=$id");
+        scope.Command.Parameters.AddWithValue("$l", losses);
+        scope.Command.Parameters.AddWithValue("$id", participantId);
+        scope.Command.ExecuteNonQuery();
+    }
+
+    public void SetParticipantEliminated(int participantId, bool eliminated)
+    {
+        using var scope = new CommandScope(this, "UPDATE participants SET is_eliminated=$e WHERE id=$id");
+        scope.Command.Parameters.AddWithValue("$e", eliminated ? 1 : 0);
+        scope.Command.Parameters.AddWithValue("$id", participantId);
+        scope.Command.ExecuteNonQuery();
+    }
+
+    public void AddTournamentPoints(int participantId, int delta)
+    {
+        using var scope = new CommandScope(this, "UPDATE participants SET tournament_points = tournament_points + $d WHERE id=$id");
+        scope.Command.Parameters.AddWithValue("$d", delta);
+        scope.Command.Parameters.AddWithValue("$id", participantId);
+        scope.Command.ExecuteNonQuery();
+    }
+
+    public void SetTournamentPoints(int participantId, int points)
+    {
+        using var scope = new CommandScope(this, "UPDATE participants SET tournament_points=$p WHERE id=$id");
+        scope.Command.Parameters.AddWithValue("$p", points);
+        scope.Command.Parameters.AddWithValue("$id", participantId);
+        scope.Command.ExecuteNonQuery();
+    }
+
+    public int CountWins(int tournamentId, int participantId)
+    {
+        using var scope = new CommandScope(this,
+            @"SELECT COUNT(*) FROM matches
+              WHERE tournament_id=$t AND state=$st AND winner_participant_id=$p");
+        scope.Command.Parameters.AddWithValue("$t", tournamentId);
+        scope.Command.Parameters.AddWithValue("$st", (int)MatchState.Finished);
+        scope.Command.Parameters.AddWithValue("$p", participantId);
+        return Convert.ToInt32(scope.Command.ExecuteScalar());
+    }
+
+    public void ResetParticipantStates(int tournamentId)
+    {
+        using var scope = new CommandScope(this,
+            @"UPDATE participants SET tournament_points=0, losses=0, is_eliminated=0 WHERE tournament_id=$t");
+        scope.Command.Parameters.AddWithValue("$t", tournamentId);
+        scope.Command.ExecuteNonQuery();
+    }
+
+    // ------------------------------------------------------------------
+    // Этапы и матчи (п. 5.1.9 – 5.1.11, 5.1.24, 5.1.25 ТЗ)
+    // ------------------------------------------------------------------
+
+    public TournamentRound AddRound(int tournamentId, BracketKind bracket, int roundNumber, string name)
+    {
+        using var scope = new CommandScope(this,
+            @"INSERT INTO rounds(tournament_id, bracket, round_number, name)
+              VALUES ($t, $b, $n, $nm); SELECT last_insert_rowid();");
+        var cmd = scope.Command;
+        cmd.Parameters.AddWithValue("$t", tournamentId);
+        cmd.Parameters.AddWithValue("$b", (int)bracket);
+        cmd.Parameters.AddWithValue("$n", roundNumber);
+        cmd.Parameters.AddWithValue("$nm", name);
+        var id = Convert.ToInt32(cmd.ExecuteScalar());
+        return new TournamentRound
+        {
+            Id = id, TournamentId = tournamentId, Bracket = bracket, RoundNumber = roundNumber, Name = name
+        };
+    }
+
+    public Match AddMatch(int tournamentId, int roundId, int? aId, int? bId, MatchState state,
+                          int slotIndex = 1, int groupRound = 0)
+    {
+        using var scope = new CommandScope(this,
+            @"INSERT INTO matches(tournament_id, round_id, slot_index, player_a_id, player_b_id, state, group_round)
+              VALUES ($t, $r, $s, $a, $b, $st, $g); SELECT last_insert_rowid();");
+        var cmd = scope.Command;
+        cmd.Parameters.AddWithValue("$t", tournamentId);
+        cmd.Parameters.AddWithValue("$r", roundId);
+        cmd.Parameters.AddWithValue("$s", slotIndex);
+        cmd.Parameters.AddWithValue("$a", (object?)aId ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("$b", (object?)bId ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("$st", (int)state);
+        cmd.Parameters.AddWithValue("$g", groupRound);
+        var id = Convert.ToInt32(cmd.ExecuteScalar());
+        return new Match
+        {
+            Id = id, TournamentId = tournamentId, RoundId = roundId, SlotIndex = slotIndex,
+            PlayerAId = aId, PlayerBId = bId, State = state, GroupRound = groupRound
+        };
+    }
+
+    public List<Match> GetMatches(int tournamentId)
+    {
+        var list = new List<Match>();
+        using var scope = new CommandScope(this,
+            @"SELECT m.id, m.tournament_id, m.round_id, m.slot_index, m.player_a_id, m.player_b_id,
+                     m.winner_to_match_id, m.loser_to_match_id, m.winner_participant_id, m.loser_participant_id,
+                     m.score, m.state, m.group_round,
+                     COALESCE(pa.name,''), COALESCE(pb.name,''), COALESCE(w.name,''), COALESCE(l.name,''),
+                     COALESCE(r.name,'')
+              FROM matches m
+              LEFT JOIN participants pa ON pa.id = m.player_a_id
+              LEFT JOIN participants pb ON pb.id = m.player_b_id
+              LEFT JOIN participants w  ON w.id  = m.winner_participant_id
+              LEFT JOIN participants l  ON l.id  = m.loser_participant_id
+              JOIN rounds r ON r.id = m.round_id
+              WHERE m.tournament_id=$t
+              ORDER BY r.bracket, r.round_number, m.slot_index");
+        scope.Command.Parameters.AddWithValue("$t", tournamentId);
+        using var reader = scope.Command.ExecuteReader();
+        while (reader.Read())
+        {
+            list.Add(new Match
+            {
+                Id = reader.GetInt32(0),
+                TournamentId = reader.GetInt32(1),
+                RoundId = reader.GetInt32(2),
+                SlotIndex = reader.GetInt32(3),
+                PlayerAId = reader.IsDBNull(4) ? null : reader.GetInt32(4),
+                PlayerBId = reader.IsDBNull(5) ? null : reader.GetInt32(5),
+                WinnerToMatchId = reader.IsDBNull(6) ? null : reader.GetInt32(6),
+                LoserToMatchId = reader.IsDBNull(7) ? null : reader.GetInt32(7),
+                WinnerParticipantId = reader.IsDBNull(8) ? null : reader.GetInt32(8),
+                LoserParticipantId = reader.IsDBNull(9) ? null : reader.GetInt32(9),
+                Score = reader.GetString(10),
+                State = (MatchState)reader.GetInt32(11),
+                GroupRound = reader.GetInt32(12),
+                NameA = reader.GetString(13),
+                NameB = reader.GetString(14),
+                WinnerName = reader.GetString(15),
+                LoserName = reader.GetString(16),
+                RoundName = reader.GetString(17)
+            });
+        }
+        return list;
+    }
+
+    public List<TournamentRound> GetRounds(int tournamentId)
+    {
+        var list = new List<TournamentRound>();
+        using var scope = new CommandScope(this,
+            @"SELECT id, tournament_id, bracket, round_number, name FROM rounds
+              WHERE tournament_id=$t ORDER BY bracket, round_number");
+        scope.Command.Parameters.AddWithValue("$t", tournamentId);
+        using var reader = scope.Command.ExecuteReader();
+        while (reader.Read())
+            list.Add(new TournamentRound
+            {
+                Id = reader.GetInt32(0),
+                TournamentId = reader.GetInt32(1),
+                Bracket = (BracketKind)reader.GetInt32(2),
+                RoundNumber = reader.GetInt32(3),
+                Name = reader.GetString(4)
+            });
+        return list;
+    }
+
+    public Match GetMatch(int matchId)
+    {
+        using var scope = new CommandScope(this,
+            @"SELECT m.id, m.tournament_id, m.round_id, m.slot_index, m.player_a_id, m.player_b_id,
+                     m.winner_to_match_id, m.loser_to_match_id, m.winner_participant_id, m.loser_participant_id,
+                     m.score, m.state, m.group_round,
+                     COALESCE(pa.name,''), COALESCE(pb.name,''), COALESCE(w.name,''), COALESCE(l.name,''),
+                     COALESCE(r.name,'')
+              FROM matches m
+              LEFT JOIN participants pa ON pa.id = m.player_a_id
+              LEFT JOIN participants pb ON pb.id = m.player_b_id
+              LEFT JOIN participants w  ON w.id  = m.winner_participant_id
+              LEFT JOIN participants l  ON l.id  = m.loser_participant_id
+              JOIN rounds r ON r.id = m.round_id
+              WHERE m.id=$id");
+        scope.Command.Parameters.AddWithValue("$id", matchId);
+        using var reader = scope.Command.ExecuteReader();
+        if (!reader.Read()) throw new ValidationException($"Матч с идентификатором {matchId} не найден.");
+        return new Match
+        {
+            Id = reader.GetInt32(0),
+            TournamentId = reader.GetInt32(1),
+            RoundId = reader.GetInt32(2),
+            SlotIndex = reader.GetInt32(3),
+            PlayerAId = reader.IsDBNull(4) ? null : reader.GetInt32(4),
+            PlayerBId = reader.IsDBNull(5) ? null : reader.GetInt32(5),
+            WinnerToMatchId = reader.IsDBNull(6) ? null : reader.GetInt32(6),
+            LoserToMatchId = reader.IsDBNull(7) ? null : reader.GetInt32(7),
+            WinnerParticipantId = reader.IsDBNull(8) ? null : reader.GetInt32(8),
+            LoserParticipantId = reader.IsDBNull(9) ? null : reader.GetInt32(9),
+            Score = reader.GetString(10),
+            State = (MatchState)reader.GetInt32(11),
+            GroupRound = reader.GetInt32(12),
+            NameA = reader.GetString(13),
+            NameB = reader.GetString(14),
+            WinnerName = reader.GetString(15),
+            LoserName = reader.GetString(16),
+            RoundName = reader.GetString(17)
+        };
+    }
+
+    public void UpdateMatchState(int matchId, MatchState state)
+    {
+        using var scope = new CommandScope(this, "UPDATE matches SET state=$s WHERE id=$id");
+        scope.Command.Parameters.AddWithValue("$s", (int)state);
+        scope.Command.Parameters.AddWithValue("$id", matchId);
+        scope.Command.ExecuteNonQuery();
+    }
+
+    public void SetMatchSlot(int matchId, char slot, int? participantId)
+    {
+        string column = slot == 'A' ? "player_a_id" : "player_b_id";
+        using var scope = new CommandScope(this, $"UPDATE matches SET {column}=$p WHERE id=$id");
+        scope.Command.Parameters.AddWithValue("$p", (object?)participantId ?? DBNull.Value);
+        scope.Command.Parameters.AddWithValue("$id", matchId);
+        scope.Command.ExecuteNonQuery();
+    }
+
+    public void SetWinnerTarget(int matchId, int targetMatchId)
+    {
+        using var scope = new CommandScope(this, "UPDATE matches SET winner_to_match_id=$m WHERE id=$id");
+        scope.Command.Parameters.AddWithValue("$m", targetMatchId);
+        scope.Command.Parameters.AddWithValue("$id", matchId);
+        scope.Command.ExecuteNonQuery();
+    }
+
+    public void SetLoserTarget(int matchId, int targetMatchId)
+    {
+        using var scope = new CommandScope(this, "UPDATE matches SET loser_to_match_id=$m WHERE id=$id");
+        scope.Command.Parameters.AddWithValue("$m", targetMatchId);
+        scope.Command.Parameters.AddWithValue("$id", matchId);
+        scope.Command.ExecuteNonQuery();
+    }
+
+public void SetMatchResult(int matchId, int winnerId, int loserId, string score)
+{
+    using var scope = new CommandScope(this,
+        @"UPDATE matches SET winner_participant_id=$w, loser_participant_id=$l, score=$s, state=$st
+        WHERE id=$id");
+    scope.Command.Parameters.AddWithValue("$w", winnerId);
+    scope.Command.Parameters.AddWithValue("$l", loserId > 0 ? (object)loserId : DBNull.Value);
+    scope.Command.Parameters.AddWithValue("$s", score);
+    scope.Command.Parameters.AddWithValue("$st", (int)MatchState.Finished);
+    scope.Command.Parameters.AddWithValue("$id", matchId);
+    scope.Command.ExecuteNonQuery();
+}
+
+    public void ClearMatchResult(int matchId)
+    {
+        using var scope = new CommandScope(this,
+            @"UPDATE matches SET winner_participant_id=NULL, loser_participant_id=NULL, score='', state=$st
+              WHERE id=$id");
+        scope.Command.Parameters.AddWithValue("$st", (int)MatchState.Scheduled);
+        scope.Command.Parameters.AddWithValue("$id", matchId);
+        scope.Command.ExecuteNonQuery();
+    }
+
+    public void DeleteRoundsAndMatches(int tournamentId)
+    {
+        using (var scope = new CommandScope(this, "DELETE FROM matches WHERE tournament_id=$t"))
+        {
+            scope.Command.Parameters.AddWithValue("$t", tournamentId);
+            scope.Command.ExecuteNonQuery();
+        }
+        using var scope2 = new CommandScope(this, "DELETE FROM rounds WHERE tournament_id=$t");
+        scope2.Command.Parameters.AddWithValue("$t", tournamentId);
+        scope2.Command.ExecuteNonQuery();
+    }
+public void SetByeWinner(int matchId, int winnerId)
+{
+    using var scope = new CommandScope(this,
+        @"UPDATE matches SET winner_participant_id=$w, loser_participant_id=NULL, score='', state=$st WHERE id=$id");
+    scope.Command.Parameters.AddWithValue("$w", winnerId);
+    scope.Command.Parameters.AddWithValue("$st", (int)MatchState.Bye);
+    scope.Command.Parameters.AddWithValue("$id", matchId);
+    scope.Command.ExecuteNonQuery();
+}
+    public bool HasFinishedMatches(int tournamentId)
+    {
+        using var scope = new CommandScope(this, "SELECT COUNT(*) FROM matches WHERE tournament_id=$t AND state=$s");
+        scope.Command.Parameters.AddWithValue("$t", tournamentId);
+        scope.Command.Parameters.AddWithValue("$s", (int)MatchState.Finished);
+        return Convert.ToInt32(scope.Command.ExecuteScalar()) > 0;
+    }
+        // ------------------------------------------------------------------
+    // Удаление сущностей
+    // ------------------------------------------------------------------
+
+    public void DeleteTournament(int id)
+    {
+        using var scope = new CommandScope(this, "DELETE FROM tournaments WHERE id=$id");
+        scope.Command.Parameters.AddWithValue("$id", id);
+        scope.Command.ExecuteNonQuery();
+    }
+
+    public void DeletePlayer(int id)
+    {
+        using var scope = new CommandScope(this, "DELETE FROM players WHERE id=$id");
+        scope.Command.Parameters.AddWithValue("$id", id);
+        scope.Command.ExecuteNonQuery();
+    }
+
+    public void DeleteTeam(int id)
+    {
+        using var scope = new CommandScope(this, "DELETE FROM teams WHERE id=$id");
+        scope.Command.Parameters.AddWithValue("$id", id);
+        scope.Command.ExecuteNonQuery();
+    }
+
+    public void RemoveParticipant(int tournamentId, int participantId)
+    {
+        using var scope = new CommandScope(this, "DELETE FROM participants WHERE id=$id AND tournament_id=$t");
+        scope.Command.Parameters.AddWithValue("$id", participantId);
+        scope.Command.Parameters.AddWithValue("$t", tournamentId);
+        scope.Command.ExecuteNonQuery();
+    }
+}
+
+======================================================================
+ФАЙЛ: MainWindow.xaml
+ПУТЬ: TournamentApp\MainWindow.xaml
+======================================================================
+
+<Window x:Class="TournamentApp.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:converters="clr-namespace:TournamentApp.Converters"
+        Title="Система управления турнирами" Height="850" Width="1250"
+        WindowStartupLocation="CenterScreen" Background="#F5F5F5">
+    
+    <Window.Resources>
+        <converters:BoolToVisibilityConverter x:Key="BoolToVis"/>
+        <converters:ListToStringConverter x:Key="ListToStringConverter"/>
+        <converters:BoolToColorConverter x:Key="BoolToColorConverter"/>
+        <converters:BoolToCursorConverter x:Key="BoolToCursorConverter"/>
+        <converters:ZeroToVisibilityConverter x:Key="ZeroToVisibilityConverter"/>
+        
+
+        
+        <!-- Стили для современного вида -->
+        <Style TargetType="Button">
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="Padding" Value="12,6"/>
+            <Setter Property="MinWidth" Value="100"/>
+            <Setter Property="Background" Value="#0078D7"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#005A9E"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style TargetType="TextBox">
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="Padding" Value="6"/>
+            <Setter Property="BorderBrush" Value="#CCCCCC"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+
+        <Style TargetType="ComboBox">
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="Padding" Value="6"/>
+        </Style>
+
+        <Style TargetType="TextBlock">
+            <Setter Property="Margin" Value="5,2"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        
+        <Style TargetType="GroupBox">
+            <Setter Property="Margin" Value="8"/>
+            <Setter Property="Padding" Value="5"/>
+            <Setter Property="BorderBrush" Value="#DDDDDD"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TabControl x:Name="MainTabs" Margin="10" BorderThickness="0" Background="Transparent">
+            
+            <!-- Вкладка 1: Турниры -->
+            <TabItem Header="🏆 Турниры">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="350"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <GroupBox Header="Создание нового турнира" Grid.Column="0">
+                        <StackPanel>
+                            <TextBlock Text="Название турнира:" FontWeight="SemiBold"/>
+                            <TextBox Text="{Binding NewTournamentName, UpdateSourceTrigger=PropertyChanged}"/>
+                            
+                            <TextBlock Text="Формат проведения:" FontWeight="SemiBold" Margin="5,10,5,2"/>
+                            <ComboBox ItemsSource="{Binding FormatNames}" SelectedIndex="{Binding SelectedFormatIndex}"/>
+                            
+                            <TextBlock Text="Тип участника:" FontWeight="SemiBold" Margin="5,10,5,2"/>
+                            <ComboBox ItemsSource="{Binding ParticipantTypeNames}" SelectedIndex="{Binding SelectedParticipantTypeIndex}"/>
+                            
+                            <Button Content="Создать турнир" Command="{Binding CreateTournamentCommand}" Margin="5,20,5,5"/>
+                        </StackPanel>
+                    </GroupBox>
+
+                    <GroupBox Header="Существующие турниры" Grid.Column="1">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <ListView ItemsSource="{Binding Tournaments}" SelectedItem="{Binding SelectedTournament}" 
+                                      Background="White" BorderThickness="1" BorderBrush="#EEEEEE">
+                                <ListView.View>
+                                    <GridView>
+                                        <GridViewColumn Header="Название" Width="250" DisplayMemberBinding="{Binding Name}"/>
+                                        <GridViewColumn Header="Формат" Width="150" DisplayMemberBinding="{Binding Format}"/>
+                                        <GridViewColumn Header="Тип" Width="100" DisplayMemberBinding="{Binding ParticipantType}"/>
+                                    </GridView>
+                                </ListView.View>
+                            </ListView>
+                            <Button Grid.Row="1" Content="🗑️ Удалить выбранный турнир" Command="{Binding DeleteTournamentCommand}" Background="#D32F2F" Margin="5"/>
+                        </Grid>
+                    </GroupBox>
+                </Grid>
+            </TabItem>
+
+            <!-- Вкладка 2: Игроки -->
+            <TabItem Header="👤 Игроки">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="350"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <GroupBox Header="Регистрация игрока" Grid.Column="0">
+                        <StackPanel>
+                            <TextBlock Text="Имя игрока:" FontWeight="SemiBold"/>
+                            <TextBox Text="{Binding NewPlayerName, UpdateSourceTrigger=PropertyChanged}"/>
+                            <Button Content="Зарегистрировать" Command="{Binding AddPlayerCommand}" Margin="5,20,5,5"/>
+                        </StackPanel>
+                    </GroupBox>
+
+                    <GroupBox Header="Общий реестр игроков" Grid.Column="1">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <ListView ItemsSource="{Binding Players}" SelectedItem="{Binding SelectedPlayer}" Background="White">
+                                <ListView.View>
+                                    <GridView>
+                                        <GridViewColumn Header="Имя" Width="300" DisplayMemberBinding="{Binding Name}"/>
+                                        <GridViewColumn Header="Рейтинг" Width="150" DisplayMemberBinding="{Binding Rating}"/>
+                                    </GridView>
+                                </ListView.View>
+                            </ListView>
+                            <Button Grid.Row="1" Content="🗑️ Удалить игрока из системы" Command="{Binding DeletePlayerCommand}" Background="#D32F2F" Margin="5"/>
+                        </Grid>
+                    </GroupBox>
+                </Grid>
+            </TabItem>
+
+            <!-- Вкладка 3: Команды -->
+            <TabItem Header="👥 Команды">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="350"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <GroupBox Header="Создание команды" Grid.Column="0">
+                        <StackPanel>
+                            <TextBlock Text="Название команды:" FontWeight="SemiBold"/>
+                            <TextBox Text="{Binding NewTeamName, UpdateSourceTrigger=PropertyChanged}"/>
+                            
+                            <TextBlock Text="Доступные игроки (двойной клик для добавления):" Margin="5,10,5,2" FontWeight="SemiBold"/>
+                            <ListView ItemsSource="{Binding AvailablePlayers}" x:Name="AvailablePlayersList" 
+                                      MouseDoubleClick="AvailablePlayersList_MouseDoubleClick" Height="150" Background="White">
+                                <ListView.View>
+                                    <GridView>
+                                        <GridViewColumn Header="Имя" DisplayMemberBinding="{Binding Name}"/>
+                                    </GridView>
+                                </ListView.View>
+                            </ListView>
+                            
+                            <TextBlock Text="Формируемый состав:" Margin="5,10,5,2" FontWeight="SemiBold"/>
+                            <ListBox ItemsSource="{Binding EditableTeamMembers}" Height="100"/>
+                            
+                            <Button Content="Создать команду" Command="{Binding AddTeamCommand}" Margin="5,20,5,5"/>
+                        </StackPanel>
+                    </GroupBox>
+
+                    <GroupBox Header="Реестр команд и редактирование" Grid.Column="1">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <ListView ItemsSource="{Binding Teams}" SelectedItem="{Binding SelectedTeam}" x:Name="TeamsList" SelectionChanged="TeamsList_SelectionChanged" Background="White">
+                                <ListView.View>
+                                    <GridView>
+                                        <GridViewColumn Header="Название" Width="200" DisplayMemberBinding="{Binding Name}"/>
+                                        <GridViewColumn Header="Состав" Width="350" DisplayMemberBinding="{Binding MemberNames, Converter={StaticResource ListToStringConverter}}"/>
+                                        <GridViewColumn Header="Рейтинг" Width="100" DisplayMemberBinding="{Binding GetRating}"/>
+                                    </GridView>
+                                </ListView.View>
+                            </ListView>
+                            
+                            <GroupBox Header="Редактирование выбранной команды" Grid.Row="1" Background="#FAFAFA">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding SelectedTeamInfo}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                    <Button Content="💾 Сохранить новый состав" Command="{Binding UpdateTeamCompositionCommand}" Background="#4CAF50" Margin="5,10,5,5"/>
+                                </StackPanel>
+                            </GroupBox>
+                            
+                            <Button Grid.Row="2" Content="🗑️ Удалить команду из системы" Command="{Binding DeleteTeamCommand}" Background="#D32F2F" Margin="5"/>
+                        </Grid>
+                    </GroupBox>
+                </Grid>
+            </TabItem>
+
+            <!-- Вкладка 4: Участники турнира -->
+            <TabItem Header="📋 Участники турнира">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="350"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <GroupBox Header="Добавление в турнир" Grid.Column="0">
+                        <StackPanel>
+                            <Border Background="#E3F2FD" Padding="10" CornerRadius="4" Margin="5">
+                                <StackPanel>
+                                    <TextBlock Text="Выбранный турнир:" FontWeight="Bold"/>
+                                    <TextBlock Text="{Binding SelectedTournament.Name, FallbackValue='Турнир не выбран'}" FontSize="14"/>
+                                </StackPanel>
+                            </Border>
+                            
+                            <StackPanel Visibility="{Binding ShowPlayerPicker, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="Выберите игрока:" FontWeight="SemiBold" Margin="5,10,5,2"/>
+                                <ComboBox ItemsSource="{Binding TournamentPlayerCandidates}" 
+                                          SelectedItem="{Binding SelectedPlayerCandidate}" DisplayMemberPath="Name"/>
+                            </StackPanel>
+
+                            <StackPanel Visibility="{Binding ShowTeamPicker, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="Выберите команду:" FontWeight="SemiBold" Margin="5,10,5,2"/>
+                                <ComboBox ItemsSource="{Binding TournamentTeamCandidates}" 
+                                          SelectedItem="{Binding SelectedTeamCandidate}" DisplayMemberPath="Name"/>
+                            </StackPanel>
+
+                            <Button Content="Добавить и пересобрать сетку" Command="{Binding AddParticipantToTournamentCommand}" Margin="5,20,5,5"/>
+                        </StackPanel>
+                    </GroupBox>
+
+                    <GroupBox Header="Список участников" Grid.Column="1">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <ListView ItemsSource="{Binding Participants}" SelectedItem="{Binding SelectedParticipant}" Background="White">
+                                <ListView.View>
+                                    <GridView>
+                                        <GridViewColumn Header="Имя / Название" Width="250" DisplayMemberBinding="{Binding Name}"/>
+                                        <GridViewColumn Header="Рейтинг" Width="120" DisplayMemberBinding="{Binding RatingText}"/>
+                                        <GridViewColumn Header="Очки" Width="100" DisplayMemberBinding="{Binding TournamentPoints}"/>
+                                        <GridViewColumn Header="Статус" Width="150" DisplayMemberBinding="{Binding Status}"/>
+                                    </GridView>
+                                </ListView.View>
+                            </ListView>
+                            <Button Grid.Row="1" Content="❌ Исключить из турнира и пересобрать сетку" Command="{Binding RemoveParticipantFromTournamentCommand}" Background="#D32F2F" Margin="5"/>
+                        </Grid>
+                    </GroupBox>
+                </Grid>
+            </TabItem>
+
+            <!-- Вкладка 5: Сетка и матчи -->
+            <!-- Вкладка 5: Сетка и результаты (НОВАЯ ВЕРСИЯ) -->
+                   <!-- Вкладка 5: Сетка и результаты -->
+<TabItem Header="⚔️ Сетка и результаты" x:Name="TabBracketMatches">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="350"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Левая панель: матрица/сетка строится кодом (TournamentBoardRenderer) -->
+        <GroupBox Header="Визуализация турнира" Grid.Column="0">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" Background="White">
+                <ContentControl x:Name="VisualizationHost" Margin="6"/>
+            </ScrollViewer>
+        </GroupBox>
+
+<!-- Правая панель: форма ввода результата -->
+<GroupBox Header="Фиксация результата" Grid.Column="1">
+    <StackPanel DataContext="{Binding}">
+        <Border Background="#FFF3E0" Padding="10" CornerRadius="4" Margin="5">
+            <TextBlock Text="{Binding SelectedMatchInfo}" TextWrapping="Wrap" FontWeight="SemiBold"/>
+        </Border>
+        
+        <TextBlock Text="Счёт матча:" FontWeight="SemiBold" Margin="5,10,5,2"/>
+        <Grid Margin="5">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="ScoreA" Grid.Column="0" 
+                     Text="{Binding ScoreA, UpdateSourceTrigger=PropertyChanged}"
+                     HorizontalAlignment="Stretch"/>
+            <TextBlock Grid.Column="1" Text=":" FontSize="16" FontWeight="Bold" 
+                       VerticalAlignment="Center" Margin="5,0"/>
+            <TextBox x:Name="ScoreB" Grid.Column="2" 
+                     Text="{Binding ScoreB, UpdateSourceTrigger=PropertyChanged}"
+                     HorizontalAlignment="Stretch"/>
+        </Grid>
+        
+        <Button Content="💾 Сохранить результат" Command="{Binding SaveMatchResultCommand}" 
+                Background="#4CAF50" Margin="5,20,5,5"/>
+        <Button Content="🔄 Отменить / Очистить результат" Command="{Binding ClearMatchResultCommand}" 
+                Background="#D32F2F" Margin="5,5,5,5"/>
+        <Button Content="❌ Сбросить форму" Command="{Binding CancelMatchEditCommand}" 
+                Background="#757575" Margin="5,5,5,5"/>
+    </StackPanel>
+</GroupBox>
+    </Grid>
+</TabItem>
+        </TabControl>
+
+        <StatusBar Grid.Row="1" Background="#EEEEEE" Padding="5">
+            <TextBlock Text="{Binding StatusMessage}" Foreground="#333333"/>
+            <Separator Margin="10,0"/>
+            <Button Content="🔄 Обновить данные" Command="{Binding RefreshCommand}" Padding="10,2" MinWidth="50" Background="#4CAF50"/>
+        </StatusBar>
+    </Grid>
+</Window>
+
+======================================================================
+ФАЙЛ: MainWindow.xaml.cs
+ПУТЬ: TournamentApp\MainWindow.xaml.cs
+======================================================================
+
+using System.ComponentModel;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using TournamentApp.Core;
+using TournamentApp.Data;
+using TournamentApp.ViewModels;
+
+namespace TournamentApp;
+
+public partial class MainWindow : Window
+{
+    private MainViewModel Vm => (MainViewModel)DataContext;
+    private BoardView? _board;
+
+    public MainWindow()
+    {
+        InitializeComponent();
+        DataContext = new MainViewModel(new Db());
+        Vm.VisualizationChanged += RebuildVisualization;
+        Vm.PropertyChanged += OnVmPropertyChanged;
+        RebuildVisualization();
+    }
+
+    private void OnVmPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(MainViewModel.SelectedMatch)) ApplyHighlight();
+    }
+
+    private void RebuildVisualization()
+    {
+        _board = TournamentBoardRenderer.Build(Vm, row => Vm.SelectMatch(row));
+        VisualizationHost.Content = _board.Root;
+        ApplyHighlight();
+    }
+
+    /// <summary>Подсвечивает выбранный матч на доске.</summary>
+    private void ApplyHighlight()
+    {
+        if (_board is null) return;
+        var selected = Vm.SelectedMatch?.Id;
+        foreach (var (id, border) in _board.MatchBorders)
+        {
+            if (id == selected)
+            {
+                border.BorderBrush = Brushes.OrangeRed;
+                border.BorderThickness = new Thickness(3);
+            }
+            else if (border.Tag is (Brush brush, Thickness thickness))
+            {
+                border.BorderBrush = brush;
+                border.BorderThickness = thickness;
+            }
+        }
+    }
+
+    private void AvailablePlayersList_MouseDoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (AvailablePlayersList.SelectedItem is Player player)
+            Vm.ToggleTeamMember(player.Id);
+    }
+
+    private void TeamsList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (TeamsList.SelectedItem is Team team)
+            Vm.SelectTeamForEditing(team.Id);
+    }
+}
+
+======================================================================
+ФАЙЛ: MainViewModel.cs
+ПУТЬ: TournamentApp\ViewModels\MainViewModel.cs
+======================================================================
+
+using System.Collections.ObjectModel;
+using TournamentApp.Core;
+using TournamentApp.Data;
+
+namespace TournamentApp.ViewModels;
+
+/// <summary>
+/// Главная ViewModel приложения: модуль управления турнирами, игроками и командами.
+/// Связывает графический интерфейс с модулями обработки и хранения данных.
+/// </summary>
+public class MainViewModel : ViewModelBase
+{
+    private readonly Db _db;
+    private readonly TournamentRepository _repo;
+    public MatchResultService Results { get; }
+
+
+    public ObservableCollection<Tournament> Tournaments { get; } = new();
+    public ObservableCollection<Player> Players { get; } = new();
+    public ObservableCollection<Team> Teams { get; } = new();
+
+    // --- Выбор турнира ---
+    private Tournament? _selectedTournament;
+    public Tournament? SelectedTournament
+    {
+        get => _selectedTournament;
+        set
+        {
+            if (Set(ref _selectedTournament, value))
+            {
+                LoadCurrentTournament();
+                OnPropertyChanged(nameof(ShowPlayerPicker));
+                OnPropertyChanged(nameof(ShowTeamPicker));
+            }
+        }
+    }
+
+    // --- Форма создания турнира ---
+    private string _newTournamentName = "";
+    public string NewTournamentName { get => _newTournamentName; set => Set(ref _newTournamentName, value); }
+
+    public List<string> FormatNames { get; } = new()
+    {
+        Constants.FormatName(TournamentFormat.SingleElimination),
+        Constants.FormatName(TournamentFormat.DoubleElimination),
+        Constants.FormatName(TournamentFormat.RoundRobin)
+    };
+
+    private int _selectedFormatIndex;
+    public int SelectedFormatIndex { get => _selectedFormatIndex; set => Set(ref _selectedFormatIndex, value); }
+
+    public List<string> ParticipantTypeNames { get; } = new() { "Игрок", "Команда" };
+
+    private int _selectedParticipantTypeIndex;
+    public int SelectedParticipantTypeIndex { get => _selectedParticipantTypeIndex; set => Set(ref _selectedParticipantTypeIndex, value); }
+
+    // --- Регистрация игрока ---
+    private string _newPlayerName = "";
+    public string NewPlayerName { get => _newPlayerName; set => Set(ref _newPlayerName, value); }
+
+    // --- Создание команды ---
+    private string _newTeamName = "";
+    public string NewTeamName { get => _newTeamName; set => Set(ref _newTeamName, value); }
+
+    public ObservableCollection<Player> AvailablePlayers { get; } = new();
+    public Player? SelectedAvailablePlayer { get; set; }
+    private Player? _selectedPlayer;
+    public Player? SelectedPlayer { get => _selectedPlayer; set => Set(ref _selectedPlayer, value); }
+
+    private ParticipantRow? _selectedParticipant;
+    public ParticipantRow? SelectedParticipant { get => _selectedParticipant; set => Set(ref _selectedParticipant, value); }
+    private Team? _selectedTeam;
+    public Team? SelectedTeam
+    {
+        get => _selectedTeam;
+        set
+        {
+            if (Set(ref _selectedTeam, value))
+            {
+                OnPropertyChanged(nameof(SelectedTeamInfo));
+                EditableTeamMembers.Clear();
+                if (value is not null)
+                    foreach (var id in value.MemberPlayerIds)
+                        EditableTeamMembers.Add(id);
+            }
+        }
+    }
+
+    public string SelectedTeamInfo =>
+        SelectedTeam is null ? "Команда не выбрана"
+        : $"{SelectedTeam.Name}: {string.Join(", ", SelectedTeam.MemberNames)} (рейтинг {SelectedTeam.GetRating()})";
+
+    public ObservableCollection<int> EditableTeamMembers { get; } = new();
+
+    // --- Участники открытого турнира ---
+    public ObservableCollection<ParticipantRow> Participants { get; } = new();
+    public ObservableCollection<MatchRow> Matches { get; } = new();
+
+    public bool IsRoundRobin { get; private set; } = true;
+// разбор сохранённого счёта "a:b" в порядке A:B
+
+    public MatchRow? SelectedMatch
+    {
+        get => _selectedMatch;
+        set
+        {
+            if (Set(ref _selectedMatch, value))
+            {
+                WinnerOptions.Clear();
+                LoserOptions.Clear();
+                if (value?.CanSetResult == true && SelectedTournament is not null)
+                {
+                    var p1 = Participants.FirstOrDefault(x => x.Id == value.PlayerAId);
+                    var p2 = Participants.FirstOrDefault(x => x.Id == value.PlayerBId);
+                    if (p1 != null) { WinnerOptions.Add(p1); LoserOptions.Add(p1); }
+                    if (p2 != null) { WinnerOptions.Add(p2); LoserOptions.Add(p2); }
+var raw = _repo.GetMatches(SelectedTournament.Id).FirstOrDefault(x => x.Id == value.Id)?.Score ?? "";
+var parts = raw.Split(':');
+ScoreA = parts.Length == 2 ? parts[0] : "";
+ScoreB = parts.Length == 2 ? parts[1] : "";
+                    if (value.IsFinished)
+                    {
+                        SelectedWinner = WinnerOptions.FirstOrDefault(w => w.Name == WinnerNameOf(value));
+                        SelectedLoser = LoserOptions.FirstOrDefault(l => l.Name == LoserNameOf(value));
+                    }
+                    else
+                    {
+                        SelectedWinner = WinnerOptions.FirstOrDefault();
+                        SelectedLoser = LoserOptions.LastOrDefault();
+                    }
+                }
+                OnPropertyChanged(nameof(SelectedMatchInfo));
+                OnPropertyChanged(nameof(IsMatchSelected));
+            }
+        }
+    }
+
+    private static string WinnerNameOf(MatchRow row)
+    {
+        var text = row.Result;
+        int start = text.IndexOf("Победил:", StringComparison.Ordinal);
+        if (start < 0) return "";
+        int end = text.IndexOf(';', start);
+        return end < 0 ? "" : text.Substring(start + "Победил:".Length, end - start - "Победил:".Length).Trim();
+    }
+
+    private static string LoserNameOf(MatchRow row)
+    {
+        var text = row.Result;
+        int start = text.IndexOf("проиграл:", StringComparison.Ordinal);
+        if (start < 0) return "";
+        int end = text.IndexOf(" (счёт", start, StringComparison.Ordinal);
+        return end < 0 ? text.Substring(start + "проиграл:".Length).Trim()
+                       : text.Substring(start + "проиграл:".Length, end - start - "проиграл:".Length).Trim();
+    }
+
+    public string SelectedMatchInfo =>
+        SelectedMatch is null ? "Матч не выбран. Выберите матч в списках «Турнирная сетка» или «Матчи»."
+        : $"{SelectedMatch.RoundName}: {SelectedMatch.Participants} ({SelectedMatch.State}). {SelectedMatch.Result}";
+
+    public ObservableCollection<ParticipantRow> WinnerOptions { get; } = new();
+    public ObservableCollection<ParticipantRow> LoserOptions { get; } = new();
+
+    private MatchRow? _selectedMatch;
+
+    public bool IsMatchSelected => SelectedMatch?.CanSetResult == true;
+
+    private ParticipantRow? _selectedWinner;
+    public ParticipantRow? SelectedWinner { get => _selectedWinner; set => Set(ref _selectedWinner, value); }
+
+    private ParticipantRow? _selectedLoser;
+    public ParticipantRow? SelectedLoser { get => _selectedLoser; set => Set(ref _selectedLoser, value); }
+
+    private string _matchScore = "";
+    public string MatchScore { get => _matchScore; set => Set(ref _matchScore, value); }
+private string _scoreA = "";
+public string ScoreA { get => _scoreA; set => Set(ref _scoreA, value); }
+
+private string _scoreB = "";
+public string ScoreB { get => _scoreB; set => Set(ref _scoreB, value); }
+    // --- Добавление участника в турнир (ИСПРАВЛЕНИЕ БАГА ПРИВЯЗКИ) ---
+    public ObservableCollection<Player> TournamentPlayerCandidates { get; } = new();
+    public ObservableCollection<Team> TournamentTeamCandidates { get; } = new();
+    
+    private Player? _selectedPlayerCandidate;
+    public Player? SelectedPlayerCandidate 
+    { 
+        get => _selectedPlayerCandidate; 
+        set => Set(ref _selectedPlayerCandidate, value); 
+    }
+    
+    private Team? _selectedTeamCandidate;
+    public Team? SelectedTeamCandidate 
+    { 
+        get => _selectedTeamCandidate; 
+        set => Set(ref _selectedTeamCandidate, value); 
+    }
+
+    public bool ShowPlayerPicker => SelectedTournament?.ParticipantType == ParticipantType.Player;
+    public bool ShowTeamPicker => SelectedTournament?.ParticipantType == ParticipantType.Team;
+
+    private string _statusMessage = "Готово. Выберите или создайте турнир.";
+    public string StatusMessage { get => _statusMessage; set => Set(ref _statusMessage, value); }
+
+    public RelayCommand CreateTournamentCommand { get; }
+    public RelayCommand OpenTournamentCommand { get; }
+    public RelayCommand AddPlayerCommand { get; }
+    public RelayCommand AddTeamCommand { get; }
+    public RelayCommand UpdateTeamCompositionCommand { get; }
+    public RelayCommand AddParticipantToTournamentCommand { get; }
+    public RelayCommand SaveMatchResultCommand { get; }
+    public RelayCommand CancelMatchEditCommand { get; }
+    public RelayCommand ClearMatchResultCommand { get; }
+    public RelayCommand RefreshCommand { get; }
+
+        public RelayCommand DeleteTournamentCommand { get; }
+    public RelayCommand DeletePlayerCommand { get; }
+    public RelayCommand DeleteTeamCommand { get; }
+    public RelayCommand RemoveParticipantFromTournamentCommand { get; }
+    public MainViewModel(Db db)
+    {        DeleteTournamentCommand = new RelayCommand(_ => DeleteTournament(), _ => SelectedTournament is not null);
+        DeletePlayerCommand = new RelayCommand(_ => DeletePlayer(), _ => SelectedPlayer is not null);
+        DeleteTeamCommand = new RelayCommand(_ => DeleteTeam(), _ => SelectedTeam is not null);
+        RemoveParticipantFromTournamentCommand = new RelayCommand(_ => RemoveParticipantFromTournament(), _ => SelectedParticipant is not null && SelectedTournament is not null);
+        _db = db;
+        _repo = new TournamentRepository(db);
+        Results = new MatchResultService(_repo);
+        CreateTournamentCommand = new RelayCommand(_ => CreateTournament(), _ => true);
+        OpenTournamentCommand = new RelayCommand(_ => { /* выбор происходит через SelectedTournament */ });
+        AddPlayerCommand = new RelayCommand(_ => AddPlayer());
+        AddTeamCommand = new RelayCommand(_ => AddTeam());
+        UpdateTeamCompositionCommand = new RelayCommand(_ => UpdateTeamComposition());
+        AddParticipantToTournamentCommand = new RelayCommand(_ => AddParticipantToTournament(),
+            _ => SelectedTournament is not null);
+        SaveMatchResultCommand = new RelayCommand(_ => SaveMatchResult(), _ => SelectedMatch?.CanSetResult == true);
+        CancelMatchEditCommand = new RelayCommand(_ => CancelMatchEdit());
+        ClearMatchResultCommand = new RelayCommand(_ => ClearMatchResult(),
+            _ => SelectedMatch is not null && SelectedMatch.IsFinished);
+        RefreshCommand = new RelayCommand(_ => ReloadAll());
+
+        EditableTeamMembers.Clear();
+
+        ReloadAll();
+    }
+
+    public void ToggleTeamMember(int playerId)
+    {
+        if (EditableTeamMembers.Contains(playerId))
+            EditableTeamMembers.Remove(playerId);
+        else
+            EditableTeamMembers.Add(playerId);
+        OnPropertyChanged(nameof(SelectedTeamInfo));
+    }
+
+    public void SelectTeamForEditing(int teamId)
+    {
+        var team = Teams.FirstOrDefault(t => t.Id == teamId);
+        if (team is not null)
+            SelectedTeam = team;
+    }
+
+    public void ReloadAll()
+    {
+        int? keepId = SelectedTournament?.Id;
+        Tournaments.Clear();
+        foreach (var t in _repo.GetAllTournaments()) Tournaments.Add(t);
+
+        Players.Clear();
+        foreach (var p in _repo.GetAllPlayers()) Players.Add(p);
+
+        AvailablePlayers.Clear();
+        foreach (var p in _repo.GetAllPlayers()) AvailablePlayers.Add(p);
+
+        Teams.Clear();
+        foreach (var t in _repo.GetAllTeams()) Teams.Add(t);
+
+        if (keepId is int id)
+            SelectedTournament = Tournaments.FirstOrDefault(t => t.Id == id) ?? SelectedTournament;
+        else
+            LoadCurrentTournament();
+    }
+
+    private void LoadCurrentTournament()
+    {
+        Participants.Clear();
+        Matches.Clear();
+
+        SelectedMatch = null;
+
+        if (SelectedTournament is null) 
+        {
+            TournamentPlayerCandidates.Clear();
+            TournamentTeamCandidates.Clear();
+            return;
+        }
+
+        var tournament = SelectedTournament;
+        IsRoundRobin = tournament.Format == TournamentFormat.RoundRobin;
+
+        foreach (var p in _repo.GetParticipants(tournament.Id))
+            Participants.Add(new ParticipantRow
+            {
+                Id = p.Id,
+                Name = p.Name,
+                RatingText = p.Rating.ToString("0.##"),
+                TournamentPoints = p.TournamentPoints,
+                Status = p.IsEliminated ? "Выбыл" : "Участвует"
+            });
+
+        var matches = _repo.GetMatches(tournament.Id);
+        foreach (var m in matches)
+        {
+            Matches.Add(new MatchRow
+            {
+                Id = m.Id,
+                RoundId = m.RoundId,
+                RoundName = m.RoundName,
+                Participants = FormatParticipants(m),
+                State = Constants.StateName(m.State),
+                Result = FormatResult(m),
+                CanSetResult = m.State is MatchState.Scheduled or MatchState.Finished,
+                IsFinished = m.State == MatchState.Finished,
+                PlayerAId = m.PlayerAId,
+                PlayerBId = m.PlayerBId
+            });
+        }
+
+
+
+        // Фильтрация кандидатов: убираем тех, кто уже добавлен в турнир
+        var existingNames = Participants.Select(p => p.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        
+        TournamentPlayerCandidates.Clear();
+        foreach (var p in Players.Where(x => !existingNames.Contains(x.Name)))
+            TournamentPlayerCandidates.Add(p);
+
+        TournamentTeamCandidates.Clear();
+        foreach (var t in Teams.Where(x => !existingNames.Contains(x.Name)))
+            TournamentTeamCandidates.Add(t);
+
+        OnPropertyChanged(nameof(IsRoundRobin));
+                BuildVisualizations();
+    }
+
+    private static string FormatParticipants(Match m) => m.State switch
+    {
+        MatchState.Bye => $"{m.NameA} — bye (свободный проход)",
+        MatchState.Pending when m.NameA.Length == 0 && m.NameB.Length == 0 => "Ожидание результатов предыдущего этапа",
+        _ => $"{m.NameA} — {m.NameB}"
+    };
+
+    private static string FormatResult(Match m) => m.State switch
+    {
+        MatchState.Finished => $"Победил: {m.WinnerName}; проиграл: {m.LoserName}" +
+                                (m.Score.Length > 0 ? $" (счёт {m.Score})" : ""),
+        MatchState.Bye => "Проход без игры на следующий этап",
+        _ => "—"
+    };
+
+    private void CreateTournament()
+    {
+        try
+        {
+            string name = Validator.RequireTournamentName(NewTournamentName);
+            if (Tournaments.Any(t => string.Equals(t.Name, name, StringComparison.OrdinalIgnoreCase)))
+                throw new ValidationException($"Турнир с названием «{name}» уже существует.");
+
+            var format = (TournamentFormat)SelectedFormatIndex;
+            var participantType = (ParticipantType)SelectedParticipantTypeIndex;
+
+            var tournament = _repo.CreateTournament(name, format, participantType);
+            ReloadAll();
+            SelectedTournament = Tournaments.FirstOrDefault(t => t.Id == tournament.Id);
+            NewTournamentName = "";
+            StatusMessage = $"Создан турнир «{tournament.Name}», формат {Constants.FormatName(format)}.";
+        }
+        catch (ValidationException ex)
+        {
+            StatusMessage = "Ошибка: " + ex.Message;
+            ShowError(ex);
+        }
+    }
+
+    private void AddPlayer()
+    {
+        try
+        {
+            string name = Validator.RequirePlayerName(NewPlayerName);
+            var player = _repo.AddPlayer(name);
+            NewPlayerName = "";
+            ReloadAll();
+            StatusMessage = $"Зарегистрирован игрок «{player.Name}» с базовым рейтингом {Constants.BaseRating}.";
+        }
+        catch (ValidationException ex)
+        {
+            StatusMessage = "Ошибка: " + ex.Message;
+            ShowError(ex);
+        }
+    }
+
+    private void AddTeam()
+    {
+        try
+        {
+            string name = Validator.RequireTeamName(NewTeamName);
+            var members = EditableTeamMembers.ToList();
+            Validator.EnsureTeamHasMembers(members);
+            var team = _repo.AddTeam(name, members);
+            NewTeamName = "";
+            ReloadAll();
+            StatusMessage = $"Создана команда «{team.Name}» (рейтинг {team.GetRating()}).";
+        }
+        catch (ValidationException ex)
+        {
+            StatusMessage = "Ошибка: " + ex.Message;
+            ShowError(ex);
+        }
+    }
+
+    private void UpdateTeamComposition()
+    {
+        if (SelectedTeam is null)
+        {
+            StatusMessage = "Ошибка: выберите команду для изменения состава.";
+            return;
+        }
+        try
+        {
+            var members = EditableTeamMembers.ToList();
+            Validator.EnsureTeamHasMembers(members);
+            _repo.UpdateTeamMembers(SelectedTeam.Id, members);
+            ReloadAll();
+            SelectedTeam = Teams.FirstOrDefault(t => t.Id == SelectedTeam?.Id);
+            StatusMessage = $"Состав команды «{SelectedTeam?.Name}» обновлён (рейтинг {SelectedTeam?.GetRating()}).";
+        }
+        catch (ValidationException ex)
+        {
+            StatusMessage = "Ошибка: " + ex.Message;
+            ShowError(ex);
+        }
+    }
+
+    private void AddParticipantToTournament()
+    {
+        if (SelectedTournament is null) 
+        {
+            StatusMessage = "Ошибка: сначала выберите турнир.";
+            return;
+        }
+        try
+        {
+            var type = SelectedTournament.ParticipantType;
+            int refId = type == ParticipantType.Player
+                ? SelectedPlayerCandidate?.Id ?? throw new ValidationException("Выберите зарегистрированного игрока из списка.")
+                : SelectedTeamCandidate?.Id ?? throw new ValidationException("Выберите зарегистрированную команду из списка.");
+
+            Results.AddParticipant(SelectedTournament.Id, type, refId);
+
+            // После добавления участников пересобираем сетку
+            Results.RebuildBracket(SelectedTournament.Id);
+            LoadCurrentTournament();
+            StatusMessage = $"Участник добавлен, сетка сформирована ({Participants.Count} участников).";
+        }
+        catch (ValidationException ex)
+        {
+            StatusMessage = "Ошибка: " + ex.Message;
+            ShowError(ex);
+        }
+    }
+/// <summary>Сигнал представлению перестроить доску визуализации.</summary>
+public event Action? VisualizationChanged;
+
+/// <summary>Выбор матча кликом по визуальной доске.</summary>
+public void SelectMatch(MatchRow row) => SelectedMatch = row;
+
+private void BuildVisualizations() => VisualizationChanged?.Invoke();
+private void SaveMatchResult()
+{
+    if (SelectedTournament is null || SelectedMatch is null) return;
+    try
+    {
+        if (!int.TryParse(ScoreA, out int a) || !int.TryParse(ScoreB, out int b))
+            throw new ValidationException("Счёт должен быть двумя целыми числами (очки участника A и участника B).");
+        if (a == b) throw new ValidationException("Ничья невозможна — укажите разные значения счёта.");
+        if (SelectedMatch.PlayerAId is null || SelectedMatch.PlayerBId is null)
+            throw new ValidationException("Участники матча ещё не определены.");
+
+        int winnerId = a > b ? SelectedMatch.PlayerAId.Value : SelectedMatch.PlayerBId.Value;
+        int loserId  = a > b ? SelectedMatch.PlayerBId.Value : SelectedMatch.PlayerAId.Value;
+        string score = $"{a}:{b}";                          // порядок A:B, без переворота
+
+        Results.RecordResult(SelectedMatch.Id, winnerId, loserId, score);
+        ScoreA = ""; ScoreB = "";
+        LoadCurrentTournament(); ReloadAll();
+        StatusMessage = "Результат сохранён, сетка и показатели обновлены.";
+    }
+    catch (ValidationException ex) { StatusMessage = "Ошибка: " + ex.Message; ShowError(ex); }
+}
+
+    private void ClearMatchResult()
+    {
+        if (SelectedTournament is null || SelectedMatch is null) return;
+        try
+        {
+            Results.ClearResult(SelectedMatch.Id);
+            LoadCurrentTournament();
+            ReloadAll();
+            StatusMessage = "Результат отменён, связанные показатели пересчитаны.";
+        }
+        catch (ValidationException ex)
+        {
+            StatusMessage = "Ошибка: " + ex.Message;
+            ShowError(ex);
+        }
+    }
+
+private void CancelMatchEdit()
+{
+    ScoreA = "";
+    ScoreB = "";
+    StatusMessage = "Внесение результата отменено, данные матча не изменены.";
+}
+
+    private static void ShowError(Exception ex) =>
+        System.Windows.MessageBox.Show(ex.Message, "Ошибка ввода данных",
+            System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning);
+
+    public TournamentRepository Repository => _repo;
+    // ------------------------------------------------------------------
+    // Визуализация сетки турнира
+    // ------------------------------------------------------------------
+
+
+    /// <summary>Перестраивает визуальные представления сетки в зависимости от формата.</summary>
+
+
+    /// <summary>Строит матрицу для кругового турнира (Round Robin).</summary>
+ 
+
+    /// <summary>Строит древовидную структуру для Single/Double Elimination.</summary>
+    // ------------------------------------------------------------------
+    // Удаление сущностей
+    // ------------------------------------------------------------------
+
+    private void DeleteTournament()
+    {
+        if (SelectedTournament is null) return;
+        var result = System.Windows.MessageBox.Show($"Вы действительно хотите удалить турнир «{SelectedTournament.Name}» и все его матчи?", "Подтверждение удаления", System.Windows.MessageBoxButton.YesNo, System.Windows.MessageBoxImage.Warning);
+        if (result == System.Windows.MessageBoxResult.Yes)
+        {
+            _repo.DeleteTournament(SelectedTournament.Id);
+            SelectedTournament = null; // Сбросит выбор и очистит вкладки
+            ReloadAll();
+            StatusMessage = "Турнир и все связанные данные успешно удалены.";
+        }
+    }
+
+    private void DeletePlayer()
+    {
+        if (SelectedPlayer is null) return;
+        
+        var allParticipants = _repo.GetAllTournaments().SelectMany(t => _repo.GetParticipants(t.Id)).ToList();
+        bool isUsed = allParticipants.Any(p => p.Type == ParticipantType.Player && p.RefId == SelectedPlayer.Id);
+        Validator.EnsureEntityNotUsedInTournaments(isUsed, "игрока", SelectedPlayer.Name);
+
+        var result = System.Windows.MessageBox.Show($"Вы действительно хотите удалить игрока «{SelectedPlayer.Name}» из системы?", "Подтверждение удаления", System.Windows.MessageBoxButton.YesNo, System.Windows.MessageBoxImage.Warning);
+        if (result == System.Windows.MessageBoxResult.Yes)
+        {
+            // Запоминаем команды, в которых состоял игрок, чтобы обновить их рейтинг в турнирах
+            var affectedTeams = Teams.Where(t => t.MemberPlayerIds.Contains(SelectedPlayer.Id)).ToList();
+            _repo.DeletePlayer(SelectedPlayer.Id);
+            
+            foreach (var team in affectedTeams)
+            {
+                var updatedTeam = _repo.GetTeam(team.Id);
+                foreach (var t in Tournaments)
+                {
+                    var part = _repo.GetParticipants(t.Id).FirstOrDefault(p => p.Type == ParticipantType.Team && p.RefId == team.Id);
+                    if (part != null)
+                        _repo.SetParticipantRating(part.Id, updatedTeam.GetRating());
+                }
+            }
+            
+            ReloadAll();
+            StatusMessage = "Игрок успешно удален из системы.";
+        }
+    }
+
+    private void DeleteTeam()
+    {
+        if (SelectedTeam is null) return;
+        
+        var allParticipants = _repo.GetAllTournaments().SelectMany(t => _repo.GetParticipants(t.Id)).ToList();
+        bool isUsed = allParticipants.Any(p => p.Type == ParticipantType.Team && p.RefId == SelectedTeam.Id);
+        Validator.EnsureEntityNotUsedInTournaments(isUsed, "команду", SelectedTeam.Name);
+
+        var result = System.Windows.MessageBox.Show($"Вы действительно хотите удалить команду «{SelectedTeam.Name}»?", "Подтверждение удаления", System.Windows.MessageBoxButton.YesNo, System.Windows.MessageBoxImage.Warning);
+        if (result == System.Windows.MessageBoxResult.Yes)
+        {
+            _repo.DeleteTeam(SelectedTeam.Id);
+            SelectedTeam = null;
+            ReloadAll();
+            StatusMessage = "Команда успешно удалена.";
+        }
+    }
+
+    private void RemoveParticipantFromTournament()
+    {
+        if (SelectedTournament is null || SelectedParticipant is null) return;
+        
+        var result = System.Windows.MessageBox.Show($"Исключить «{SelectedParticipant.Name}» из турнира «{SelectedTournament.Name}»? Сетка будет пересобрана.", "Подтверждение", System.Windows.MessageBoxButton.YesNo, System.Windows.MessageBoxImage.Warning);
+        if (result == System.Windows.MessageBoxResult.Yes)
+        {
+            try
+            {
+                _repo.RemoveParticipant(SelectedTournament.Id, SelectedParticipant.Id);
+                Results.RebuildBracket(SelectedTournament.Id);
+                LoadCurrentTournament();
+                StatusMessage = $"Участник исключен, сетка пересобрана ({Participants.Count} участников).";
+            }
+            catch (Exception ex)
+            {
+                StatusMessage = "Ошибка: " + ex.Message;
+                ShowError(ex);
+            }
+        }
+    }
+  
+
+    // Методы открытия матчей из визуализации (без переключения вкладок)
+}
+
+======================================================================
+ФАЙЛ: ViewModelBase.cs
+ПУТЬ: TournamentApp\ViewModels\ViewModelBase.cs
+======================================================================
+
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
+using System.Windows.Input;
+
+namespace TournamentApp.ViewModels;
+
+/// <summary>Базовый класс для ViewModel (паттерн MVVM, объектный подход — п. 5.6.8 ТЗ).</summary>
+public abstract class ViewModelBase : INotifyPropertyChanged
+{
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    protected void OnPropertyChanged([CallerMemberName] string? name = null) =>
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+
+    protected bool Set<T>(ref T field, T value, [CallerMemberName] string? name = null)
+    {
+        if (EqualityComparer<T>.Default.Equals(field, value)) return false;
+        field = value;
+        OnPropertyChanged(name);
+        return true;
+    }
+}
+
+/// <summary>Команда-делегат для кнопок интерфейса.</summary>
+public sealed class RelayCommand : ICommand
+{
+    private readonly Action<object?> _execute;
+    private readonly Func<object?, bool>? _canExecute;
+
+    public RelayCommand(Action<object?> execute, Func<object?, bool>? canExecute = null)
+    {
+        _execute = execute;
+        _canExecute = canExecute;
+    }
+
+    public bool CanExecute(object? parameter) => _canExecute?.Invoke(parameter) ?? true;
+
+    public void Execute(object? parameter) => _execute(parameter);
+
+    public event EventHandler? CanExecuteChanged
+    {
+        add { CommandManager.RequerySuggested += value; }
+        remove { CommandManager.RequerySuggested -= value; }
+    }
+}
+
+/// <summary>Элемент списка «участники турнира» с рейтингом и турнирными очками (п. 5.1.23 ТЗ).</summary>
+public sealed class ParticipantRow
+{
+    public int Id { get; init; }
+    public string Name { get; init; } = "";
+    public string RatingText { get; init; } = "";
+    public int TournamentPoints { get; init; }
+    public string Status { get; init; } = "";
+    public string Display => $"{Name}";
+}
+
+/// <summary>Команда, отображаемая в списках матчей/сетки.</summary>
+public sealed class MatchRow
+{
+    public int Id { get; init; }
+    public int RoundId { get; init; }
+    public string RoundName { get; init; } = "";
+    public string Participants { get; init; } = "";
+    public string State { get; init; } = "";
+    public string Result { get; init; } = "";
+    public bool CanSetResult { get; init; }
+    public bool IsFinished { get; init; }
+    public int? PlayerAId { get; init; }
+    public int? PlayerBId { get; init; }
+}
+
+
