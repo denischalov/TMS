@@ -1,0 +1,49 @@
+# TMS — Tournament Management System
+
+Настольное приложение для создания и проведения индивидуальных и командных турниров.
+
+## Возможности
+
+- Создание турниров для игроков или команд.
+- Три формата: **Single Elimination**, **Double Elimination** и **Round Robin**.
+- Регистрация игроков, создание команд и редактирование их составов.
+- Автоматическое формирование матчей и продвижение участников по сетке.
+- Сохранение результатов и счёта матчей.
+- Подсчёт турнирных очков и изменение рейтингов игроков.
+- Сохранение турниров и данных в локальной базе SQLite.
+
+## Технологии
+
+- C# и .NET 10 (Windows).
+- Windows Presentation Foundation (WPF).
+- SQLite и Microsoft.Data.Sqlite.
+- xUnit для тестирования.
+
+## Структура проекта
+
+- `src/TournamentApp/Core` — модели, правила турниров, формирование сеток, обработка результатов и расчёт рейтингов.
+- `src/TournamentApp/Data` — работа с SQLite и репозиторий данных.
+- `src/TournamentApp/ViewModels` — логика представления и связь интерфейса с приложением.
+- `src/TournamentApp/Views` и `Converters` — компоненты интерфейса и конвертеры.
+- `tests/TournamentApp.Tests` — модульные и интеграционные тесты.
+
+## Запуск
+
+Требуется Windows и установленный .NET SDK, поддерживающий целевую платформу приложения.
+
+```powershell
+dotnet restore src/TournamentApp/TournamentApp.csproj
+dotnet run --project src/TournamentApp/TournamentApp.csproj
+```
+
+База данных `tournaments.db` создаётся локально при первом запуске приложения.
+
+## Тестирование
+
+Тестовый проект использует .NET 8.
+
+```powershell
+dotnet test tests/TournamentApp.Tests/TournamentApp.Tests.csproj -c Release --filter "Category!=KnownDefect"
+```
+
+Тесты с категорией `KnownDefect` предназначены для воспроизведения известных дефектов и отдельно запускаются в CI.
