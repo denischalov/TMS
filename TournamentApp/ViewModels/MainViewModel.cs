@@ -130,6 +130,7 @@ public string ScoreA { get => _scoreA; set => Set(ref _scoreA, value); }
 
 private string _scoreB = "";
 public string ScoreB { get => _scoreB; set => Set(ref _scoreB, value); }
+    // --- Добавление участника в турнир (ИСПРАВЛЕНИЕ БАГА ПРИВЯЗКИ) ---
     public ObservableCollection<Player> TournamentPlayerCandidates { get; } = new();
     public ObservableCollection<Team> TournamentTeamCandidates { get; } = new();
     
@@ -475,7 +476,18 @@ private void CancelMatchEdit()
             System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning);
 
     public TournamentRepository Repository => _repo;
+    // ------------------------------------------------------------------
+    // Визуализация сетки турнира
+    // ------------------------------------------------------------------
 
+
+    /// <summary>Перестраивает визуальные представления сетки в зависимости от формата.</summary>
+
+
+    /// <summary>Строит матрицу для кругового турнира (Round Robin).</summary>
+ 
+
+    /// <summary>Строит древовидную структуру для Single/Double Elimination.</summary>
     // ------------------------------------------------------------------
     // Удаление сущностей
     // ------------------------------------------------------------------
@@ -565,4 +577,5 @@ private void CancelMatchEdit()
     }
   
 
+    // Методы открытия матчей из визуализации (без переключения вкладок)
 }

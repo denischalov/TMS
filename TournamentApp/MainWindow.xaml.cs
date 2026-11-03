@@ -66,4 +66,3 @@ public partial class MainWindow : Window
             Vm.SelectTeamForEditing(team.Id);
     }
 }
-}
