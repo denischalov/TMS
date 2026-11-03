@@ -1,0 +1,29 @@
+name: Tests and coverage (.NET 8)
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Restore tests
+        run: dotnet restore tests/TournamentApp.Tests/TournamentApp.Tests.csproj --locked-mode
+      - name: Unit and integration tests with coverage
+        run: dotnet test tests/TournamentApp.Tests/TournamentApp.Tests.csproj -c Release --no-restore --filter "Category!=KnownDefect" --collect:"XPlat Code Coverage" --settings tests/coverage.runsettings --results-directory artifacts/tests --logger "trx;LogFileName=tests.trx"
+      - name: Reproduce known defects (expected failures)
+        id: defects
+        continue-on-error: true
+        run: dotnet test tests/TournamentApp.Tests/TournamentApp.Tests.csproj -c Release --no-build --filter "Category=KnownDefect" --results-directory artifacts/defects --logger "trx;LogFileName=defects.trx"
+      - name: Upload test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-and-coverage
+          path: artifacts/
