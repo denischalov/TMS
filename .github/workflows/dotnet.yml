@@ -19,7 +19,7 @@ jobs:
         dotnet-version: 8.0.x
 
     - name: Restore dependencies
-      run: dotnet restore TMS/TournamentApp/TournamentApp.sln
+      run: dotnet restore TournamentApp/TournamentApp.sln
     
     - name: Build
-      run: dotnet build TMS/TournamentApp/TournamentApp.sln --configuration Release --no-restore
+      run: dotnet build TournamentApp/TournamentApp.sln --configuration Release --no-restore
