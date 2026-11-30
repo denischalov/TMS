@@ -312,6 +312,23 @@
                 Background="#D32F2F" Margin="5,5,5,5"/>
         <Button Content="❌ Сбросить форму" Command="{Binding CancelMatchEditCommand}" 
                 Background="#757575" Margin="5,5,5,5"/>
+        <StackPanel Visibility="{Binding IsTournamentFinished, Converter={StaticResource BoolToVis}}">
+    <TextBlock Text="🏆 Турнир завершён" FontWeight="Bold" FontSize="15" Foreground="#C9A227" Margin="5,15,5,5"/>
+    <ItemsControl ItemsSource="{Binding FinishedStandings}">
+        <ItemsControl.ItemTemplate>
+            <DataTemplate>
+                <Border Background="#FFF8E1" BorderBrush="#E0C97A" BorderThickness="1" CornerRadius="3"
+                        Padding="6,3" Margin="2">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{Binding Rank, StringFormat='{}{0}-е место'}" FontWeight="SemiBold" MinWidth="80"/>
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding Points, StringFormat=' — {0} очк.'}" Foreground="Gray"/>
+                    </StackPanel>
+                </Border>
+            </DataTemplate>
+        </ItemsControl.ItemTemplate>
+    </ItemsControl>
+</StackPanel>
     </StackPanel>
 </GroupBox>
     </Grid>

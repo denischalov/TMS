@@ -96,17 +96,18 @@ public class MainViewModel : ViewModelBase
     public ObservableCollection<MatchRow> Matches { get; } = new();
 
     public bool IsRoundRobin { get; private set; } = true;
-
+public bool IsTournamentFinished { get; private set; }
+public ObservableCollection<StandingRow> FinishedStandings { get; } = new();
 public MatchRow? SelectedMatch
 {
     get => _selectedMatch;
     set
     {
         if (!Set(ref _selectedMatch, value)) return;
-        ScoreA = ""; ScoreB = "";                 
+        ScoreA = ""; ScoreB = "";                       // сброс ВСЕГДА, иначе форма «помнит» прошлый матч
         if (value?.CanSetResult == true && SelectedTournament is not null)
         {
-            var raw = _repo.GetMatch(value.Id).Score;  
+            var raw = _repo.GetMatch(value.Id).Score;   // был N+1 через GetMatches(...).FirstOrDefault
             var parts = raw.Split(':');
             ScoreA = parts.Length == 2 ? parts[0] : "";
             ScoreB = parts.Length == 2 ? parts[1] : "";
@@ -287,7 +288,19 @@ public string ScoreB { get => _scoreB; set => Set(ref _scoreB, value); }
         TournamentTeamCandidates.Clear();
         foreach (var t in Teams.Where(x => !existingNames.Contains(x.Name)))
             TournamentTeamCandidates.Add(t);
+IsTournamentFinished = matches.Count > 0
+    && matches.All(m => m.State is MatchState.Finished or MatchState.Bye);
 
+FinishedStandings.Clear();
+var ranked = Participants.OrderByDescending(p => p.TournamentPoints).ToList();
+int rank = 0; int? prevPts = null;
+for (int i = 0; i < ranked.Count; i++)
+{
+    if (prevPts is null || ranked[i].TournamentPoints != prevPts) rank = i + 1;
+    prevPts = ranked[i].TournamentPoints;
+    FinishedStandings.Add(new StandingRow { Rank = rank, Name = ranked[i].Name, Points = ranked[i].TournamentPoints });
+}
+OnPropertyChanged(nameof(IsTournamentFinished));
         OnPropertyChanged(nameof(IsRoundRobin));
                 BuildVisualizations();
     }
@@ -431,38 +444,36 @@ private void SaveMatchResult()
     {
         if (!int.TryParse(ScoreA, out int a) || !int.TryParse(ScoreB, out int b))
             throw new ValidationException("Счёт должен быть двумя целыми числами (очки участника A и участника B).");
-        if (a == b) throw new ValidationException("Ничья невозможна — укажите разные значения счёта.");
+        if (a < 0 || b < 0)
+            throw new ValidationException("Счёт не может быть отрицательным. Укажите неотрицательные очки обоих соперников.");
+        if (a == b)
+            throw new ValidationException("Ничья невозможна — укажите разные значения счёта.");
         if (SelectedMatch.PlayerAId is null || SelectedMatch.PlayerBId is null)
             throw new ValidationException("Участники матча ещё не определены.");
 
         int winnerId = a > b ? SelectedMatch.PlayerAId.Value : SelectedMatch.PlayerBId.Value;
         int loserId  = a > b ? SelectedMatch.PlayerBId.Value : SelectedMatch.PlayerAId.Value;
-        string score = $"{a}:{b}";                          // порядок A:B, без переворота
+        string score = $"{a}:{b}";   // всегда в порядке A:B
 
         Results.RecordResult(SelectedMatch.Id, winnerId, loserId, score);
         ScoreA = ""; ScoreB = "";
-        LoadCurrentTournament(); ReloadAll();
+        ReloadAll();   // один проход: ReloadAll сам дёргает сеттер SelectedTournament → LoadCurrentTournament
         StatusMessage = "Результат сохранён, сетка и показатели обновлены.";
     }
     catch (ValidationException ex) { StatusMessage = "Ошибка: " + ex.Message; ShowError(ex); }
 }
 
-    private void ClearMatchResult()
+private void ClearMatchResult()
+{
+    if (SelectedTournament is null || SelectedMatch is null) return;
+    try
     {
-        if (SelectedTournament is null || SelectedMatch is null) return;
-        try
-        {
-            Results.ClearResult(SelectedMatch.Id);
-            LoadCurrentTournament();
-            ReloadAll();
-            StatusMessage = "Результат отменён, связанные показатели пересчитаны.";
-        }
-        catch (ValidationException ex)
-        {
-            StatusMessage = "Ошибка: " + ex.Message;
-            ShowError(ex);
-        }
+        Results.ClearResult(SelectedMatch.Id);
+        ReloadAll();
+        StatusMessage = "Результат отменён, связанные показатели пересчитаны.";
     }
+    catch (ValidationException ex) { StatusMessage = "Ошибка: " + ex.Message; ShowError(ex); }
+}
 
 private void CancelMatchEdit()
 {

@@ -657,6 +657,14 @@ public void SetMatchResult(int matchId, int winnerId, int loserId, string score)
         scope2.Command.Parameters.AddWithValue("$t", tournamentId);
         scope2.Command.ExecuteNonQuery();
     }
+    public void ClearByeWinner(int matchId, MatchState newState)
+{
+    using var scope = new CommandScope(this,
+        @"UPDATE matches SET winner_participant_id=NULL, loser_participant_id=NULL, score='', state=$st WHERE id=$id");
+    scope.Command.Parameters.AddWithValue("$st", (int)newState);
+    scope.Command.Parameters.AddWithValue("$id", matchId);
+    scope.Command.ExecuteNonQuery();
+}
 public void SetByeWinner(int matchId, int winnerId)
 {
     using var scope = new CommandScope(this,

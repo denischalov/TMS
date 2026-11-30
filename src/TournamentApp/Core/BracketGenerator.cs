@@ -7,16 +7,75 @@ public class BracketGenerator
     private static readonly Random Rng = new();
     public BracketGenerator(TournamentRepository repo) => _repo = repo;
 
-    public void InitializeTournament(int tournamentId)
+public void InitializeTournament(int tournamentId)
+{
+    var tournament = _repo.GetTournament(tournamentId);
+    switch (tournament.Format)
     {
-        var tournament = _repo.GetTournament(tournamentId);
-        switch (tournament.Format)
-        {
-            case TournamentFormat.RoundRobin: BuildRoundRobin(tournamentId); break;
-            case TournamentFormat.SingleElimination: BuildSingleElimination(tournamentId); AutoAdvanceByes(tournamentId); break;
-            case TournamentFormat.DoubleElimination: BuildDoubleElimination(tournamentId); AutoAdvanceByes(tournamentId); break;
-        }
+        case TournamentFormat.RoundRobin: BuildRoundRobin(tournamentId); break;
+        case TournamentFormat.SingleElimination: BuildSingleElimination(tournamentId); break;
+        case TournamentFormat.DoubleElimination: BuildDoubleElimination(tournamentId); break;
     }
+    StabilizeByes(tournamentId);   // единый идемпотентный проход для всех форматов
+}
+/// <summary>
+/// Идемпотентная стабилизация свободных проходов. Полностью пересчитывает авто-bye
+/// в сетке проигравших и гранд-финале: одиночный матч, все поставщики которого уже
+/// разрешены (Finished/Bye), продвигает своего единственного участника дальше как bye.
+/// Вызывается после генерации, записи и отмены результата — поэтому отмена корректно
+/// разбирает каскад обратно. Стартовые bye 1-го раунда WB обрабатываются отдельно.
+/// </summary>
+public void StabilizeByes(int tournamentId)
+{
+    var roundInfo = _repo.GetRounds(tournamentId).ToDictionary(r => r.Id, r => (r.Bracket, r.RoundNumber));
+
+    // Шаг А: сбросить ВСЕ авто-bye (они бывают только в Losers/Final — стартовые bye только в Winners, раунд 1).
+    foreach (var m in _repo.GetMatches(tournamentId)
+        .Where(x => roundInfo.TryGetValue(x.RoundId, out var i) && i.Bracket is BracketKind.Losers or BracketKind.Final && x.State == MatchState.Bye)
+        .OrderBy(x => roundInfo[x.RoundId])
+        .ToList())
+    {
+        if (m.WinnerParticipantId is int w && m.WinnerToMatchId is int tgt)
+            UnplaceFromSlot(w, tgt);
+        var st = (m.PlayerAId != null && m.PlayerBId != null) ? MatchState.Scheduled : MatchState.Pending;
+        _repo.ClearByeWinner(m.Id, st);
+    }
+
+    // Шаг Б: продвинуть стартовые bye 1-го раунда WB (победитель есть, winner_participant ещё не проставлен).
+    foreach (var m in _repo.GetMatches(tournamentId)
+        .Where(x => roundInfo.TryGetValue(x.RoundId, out var i) && i.Bracket == BracketKind.Winners && i.RoundNumber == 1
+                 && x.State == MatchState.Bye && x.WinnerParticipantId == null && x.PlayerAId != null)
+        .ToList())
+    {
+        _repo.SetByeWinner(m.Id, m.PlayerAId.Value);
+        AdvanceWinner(_repo.GetMatch(m.Id));
+    }
+
+    // Шаг В: каскад авто-bye в Losers/Final. За один проход — одно продвижение, затем полный пересчёт
+    // (монотонность состояний гарантирует завершение).
+    bool changed;
+    do
+    {
+        changed = false;
+        var all = _repo.GetMatches(tournamentId);
+        var candidate = all
+            .Where(x => roundInfo.TryGetValue(x.RoundId, out var i) && i.Bracket is BracketKind.Losers or BracketKind.Final)
+            .Where(x => x.State is MatchState.Pending or MatchState.Scheduled)
+            .Where(x => CountPlayers(x) == 1)
+            .Where(x => all.Where(f => f.WinnerToMatchId == x.Id || f.LoserToMatchId == x.Id)
+                            .All(f => f.State is MatchState.Finished or MatchState.Bye))   // все поставщики разрешены
+            .OrderBy(x => roundInfo[x.RoundId])
+            .FirstOrDefault();
+        if (candidate is null) break;
+
+        int winner = candidate.PlayerAId ?? candidate.PlayerBId ?? throw new ValidationException("Некорректный матч сетки.");
+        _repo.SetByeWinner(candidate.Id, winner);
+        AdvanceWinner(_repo.GetMatch(candidate.Id));
+        changed = true;
+    } while (changed);
+}
+
+private static int CountPlayers(Match m) => (m.PlayerAId != null ? 1 : 0) + (m.PlayerBId != null ? 1 : 0);
 
     // ---------- ROUND ROBIN: корректный circle method (все пары, без потерь) ----------
     private void BuildRoundRobin(int tournamentId)
@@ -181,14 +240,7 @@ public class BracketGenerator
     }
 
     // ---------- авто-проход bye (пишем победителя, НЕ трогаем loser/state=Finished) ----------
-    private void AutoAdvanceByes(int tournamentId)
-    {
-        foreach (var bye in _repo.GetMatches(tournamentId).Where(x => x.State == MatchState.Bye && x.PlayerAId != null).ToList())
-        {
-            _repo.SetByeWinner(bye.Id, bye.PlayerAId.Value);
-            AdvanceWinner(_repo.GetMatch(bye.Id));          // ВАЖНО: перечитанный матч
-        }
-    }
+
 
     // ---------- продвижение / откат ----------
     public void AdvanceWinner(Match match)

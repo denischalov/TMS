@@ -68,6 +68,7 @@ public class MatchResultService
         foreach (var p in _repo.GetParticipants(match.TournamentId))
             _ratings.RecalculateTournamentPoints(match.TournamentId, p.Id);
 
+        _brackets.StabilizeByes(match.TournamentId);
         tx.Commit();
     }
 
@@ -86,6 +87,7 @@ public class MatchResultService
         foreach (var p in _repo.GetParticipants(match.TournamentId))
             _ratings.RecalculateTournamentPoints(match.TournamentId, p.Id);
 
+_brackets.StabilizeByes(match.TournamentId);
         tx.Commit();
     }
 

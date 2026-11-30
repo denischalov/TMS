@@ -69,3 +69,11 @@ public sealed class MatchRow
     public int? PlayerAId { get; init; }
     public int? PlayerBId { get; init; }
 }
+
+/// <summary>Строка итоговой классификации: место, участник, очки.</summary>
+public sealed class StandingRow
+{
+    public int Rank { get; init; }
+    public string Name { get; init; } = "";
+    public int Points { get; init; }
+}

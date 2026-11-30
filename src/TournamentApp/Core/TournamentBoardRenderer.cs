@@ -84,9 +84,11 @@ int n = ids.Count;
         outer.Children.Add(g);
         return outer;
     }
-    private static void Wire(Border c, Dictionary<int,MatchRow> rows, int id, Action<MatchRow> open, string tip)
-    { c.Cursor=Cursors.Hand; c.ToolTip=tip; c.MouseLeftButtonUp+=(_,_)=>open(rows[id]); rows.TryGetValue(id, out var r); if(r!=null) c.Tag=r; }
-
+private static void Wire(Border c, Dictionary<int, MatchRow> rows, int id, Action<MatchRow> open, string tip)
+{
+    c.Cursor = Cursors.Hand; c.ToolTip = tip;
+    if (rows.TryGetValue(id, out var r)) c.MouseLeftButtonUp += (_, _) => open(r);
+}
     // ===================== ELIMINATION (Canvas, T-коннекторы) =====================
     private static UIElement BuildBrackets(MainViewModel vm, BoardView v, Action<MatchRow> open)
     {
