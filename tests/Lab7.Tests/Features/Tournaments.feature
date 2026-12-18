@@ -1,4 +1,5 @@
 @BDD
+
 Feature: Tournament lifecycle
 
   Scenario Outline: Creating a tournament with a supported format

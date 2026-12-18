@@ -1,4 +1,5 @@
 name: Lab 7 desktop testing
+
 on:
   workflow_dispatch:
   push:

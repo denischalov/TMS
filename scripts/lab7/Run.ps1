@@ -1,4 +1,5 @@
 param(
+
     [switch]$SkipGui,
     [switch]$SkipLoad,
     [string]$ResultsRoot = (Join-Path $PSScriptRoot '../../artifacts/lab7/latest')

@@ -1,4 +1,5 @@
 using System.Diagnostics;
+
 using FlaUI.Core;
 using FlaUI.Core.AutomationElements;
 using FlaUI.Core.Definitions;

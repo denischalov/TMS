@@ -1,4 +1,5 @@
 using TournamentApp.Core;
+
 using TournamentApp.ViewModels;
 
 namespace Lab7.Tests.Unit;

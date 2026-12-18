@@ -1,5 +1,6 @@
 param([string]$ResultsRoot = (Join-Path $PSScriptRoot '../../artifacts/lab7/latest'))
 
+
 $ErrorActionPreference = 'Stop'
 $ResultsRoot = [IO.Path]::GetFullPath($ResultsRoot)
 $report = [ordered]@{ generatedAtUtc = [DateTimeOffset]::UtcNow.ToString('o'); suites = @(); coverage = @(); load = $null }
