@@ -1,4 +1,4 @@
-# TMS — Tournament Management System
+# TMS  — Tournament Management System
 
 Настольное приложение для создания и проведения индивидуальных и командных турниров.
 
