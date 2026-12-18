@@ -1,25 +1,26 @@
+# language: ru
 @BDD
 
-Feature: Tournament lifecycle
+Функция: Проведение турнира
 
-  Scenario Outline: Creating a tournament with a supported format
-    Given a new isolated database
-    When I create a "<format>" tournament with 4 players
-    Then there are 4 registered participants
-    And the bracket contains scheduled matches
+  Структура сценария: Создание турнира поддерживаемого формата
+    Дано новая изолированная база
+    Когда создаётся турнир формата "<format>" на 4 игроков
+    Тогда зарегистрировано 4 участников
+    И сетка содержит запланированные матчи
 
-    Examples:
+    Примеры:
       | format            |
       | SingleElimination |
       | DoubleElimination |
       | RoundRobin        |
 
-  Scenario Outline: Every pair plays exactly once in round robin
-    Given a new isolated database
-    When I create a "RoundRobin" tournament with <count> players
-    Then there are <matches> different matches
+  Структура сценария: Каждая пара играет один раз в круговом турнире
+    Дано новая изолированная база
+    Когда создаётся турнир формата "RoundRobin" на <count> игроков
+    Тогда создано <matches> разных матчей
 
-    Examples:
+    Примеры:
       | count | matches |
       | 2     | 1       |
       | 3     | 3       |
@@ -27,58 +28,58 @@ Feature: Tournament lifecycle
       | 6     | 15      |
       | 8     | 28      |
 
-  Scenario: A win changes ratings and tournament points
-    Given a "RoundRobin" tournament with 2 players
-    When the first player wins the next match with score "3:1"
-    Then the winner rating is 1025 and the loser rating is 975
-    And the winner has 1 tournament point
-    And the saved score is "3:1"
+  Сценарий: Победа изменяет рейтинги и турнирные очки
+    Дано турнир формата "RoundRobin" на 2 игроков
+    Когда первый игрок выигрывает следующий матч со счётом "3:1"
+    Тогда рейтинг победителя 1025, а проигравшего 975
+    И у победителя 1 турнирное очко
+    И сохранён счёт "3:1"
 
-  Scenario Outline: Clearing a result restores ratings
-    Given a "<format>" tournament with 4 players
-    When the first player wins the next match with score "3:1"
-    And I clear that result
-    Then every player has rating 1000
-    And no participant has tournament points
-    And that match is scheduled again
+  Структура сценария: Отмена результата возвращает рейтинги
+    Дано турнир формата "<format>" на 4 игроков
+    Когда первый игрок выигрывает следующий матч со счётом "3:1"
+    И результат отменяется
+    Тогда у каждого игрока рейтинг 1000
+    И у участников нет турнирных очков
+    И матч снова запланирован
 
-    Examples:
+    Примеры:
       | format            |
       | SingleElimination |
       | DoubleElimination |
       | RoundRobin        |
 
-  Scenario: The same player cannot be added twice
-    Given a "RoundRobin" tournament with 2 players
-    When I add an existing participant again
-    Then the operation is rejected without changing the participant list
+  Сценарий: Повторное добавление участника отклоняется
+    Дано турнир формата "RoundRobin" на 2 игроков
+    Когда существующий участник добавляется повторно
+    Тогда операция отклонена и список участников не изменён
 
-  Scenario: Results survive reopening the database
-    Given a "RoundRobin" tournament with 2 players
-    When the first player wins the next match with score "5:2"
-    And I reopen the database
-    Then the saved score is "5:2"
-    And the winner has 1 tournament point
+  Сценарий: Результат сохраняется после повторного открытия базы
+    Дано турнир формата "RoundRobin" на 2 игроков
+    Когда первый игрок выигрывает следующий матч со счётом "5:2"
+    И база открывается повторно
+    Тогда сохранён счёт "5:2"
+    И у победителя 1 турнирное очко
 
-  Scenario Outline: Double elimination reaches the final with an incomplete bracket
-    Given a "DoubleElimination" tournament with <count> players
-    When I play all available matches
-    Then the grand final is finished
-    And the sum of player ratings is unchanged
+  Структура сценария: Неполная сетка двойного выбывания достигает финала
+    Дано турнир формата "DoubleElimination" на <count> игроков
+    Когда сыграны все доступные матчи
+    Тогда гранд-финал завершён
+    И сумма рейтингов игроков не изменилась
 
-    Examples:
+    Примеры:
       | count |
       | 2     |
       | 3     |
       | 5     |
 
-  Scenario: A free pass does not award rating or points
-    Given a "SingleElimination" tournament with 3 players
-    Then the bracket contains a free pass
-    And every player has rating 1000
-    And no participant has tournament points
+  Сценарий: Свободный проход не начисляет рейтинг и очки
+    Дано турнир формата "SingleElimination" на 3 игроков
+    Тогда сетка содержит свободный проход
+    И у каждого игрока рейтинг 1000
+    И у участников нет турнирных очков
 
-  Scenario: A failed transaction leaves no player behind
-    Given a new isolated database
-    When I register a player in an uncommitted transaction
-    Then the player registry is empty
+  Сценарий: Транзакция без фиксации не сохраняет игрока
+    Дано новая изолированная база
+    Когда игрок зарегистрирован в транзакции без фиксации
+    Тогда реестр игроков пуст

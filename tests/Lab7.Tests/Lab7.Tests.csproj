@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <TargetFramework>net10.0-windows</TargetFramework>
-    <OutputType>Exe</OutputType>
+    <OutputType>Library</OutputType>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
@@ -11,15 +11,14 @@
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="xunit.v3" Version="3.2.2" />
-    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" PrivateAssets="all" />
+    <PackageReference Include="NUnit" Version="4.3.2" />
+    <PackageReference Include="Moq" Version="4.20.72" />
+    <PackageReference Include="NUnit3TestAdapter" Version="5.0.0" PrivateAssets="all" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
     <PackageReference Include="coverlet.collector" Version="10.1.1" PrivateAssets="all" />
-    <PackageReference Include="Reqnroll.xunit.v3" Version="3.3.4" />
+    <PackageReference Include="Reqnroll.NUnit" Version="3.3.4" />
     <ProjectReference Include="../../src/TournamentApp/TournamentApp.csproj" />
-    <Using Include="Xunit" />
-    <Compile Include="../TournamentApp.Tests/Unit/*.cs" Link="Baseline/Unit/%(Filename)%(Extension)" />
-    <Compile Include="../TournamentApp.Tests/Integration/*.cs" Link="Baseline/Integration/%(Filename)%(Extension)" />
-    <Compile Include="../TournamentApp.Tests/KnownDefectsTests.cs" Link="Baseline/KnownDefectsTests.cs" />
+    <Using Include="NUnit.Framework" />
+    <Using Include="System.IO" />
   </ItemGroup>
 </Project>

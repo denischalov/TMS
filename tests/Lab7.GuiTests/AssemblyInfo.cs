@@ -1,4 +1,3 @@
-using Xunit;
+using NUnit.Framework;
 
-
-[assembly: CollectionBehavior(DisableTestParallelization = true)]
+[assembly: NonParallelizable]

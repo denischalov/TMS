@@ -14,6 +14,10 @@ foreach ($suite in $selectedSuites) {
     if (-not $file) { continue }
     [xml]$document = Get-Content -Raw -LiteralPath $file.FullName
     $tests = @($document.TestRun.Results.UnitTestResult)
+    $definitions = @{}
+    foreach ($definition in $document.TestRun.TestDefinitions.UnitTest) {
+        $definitions[[string]$definition.id] = $definition
+    }
     $report.suites += [ordered]@{
         name = $suite
         total = $tests.Count
@@ -25,11 +29,14 @@ foreach ($suite in $selectedSuites) {
         source = [IO.Path]::GetRelativePath($ResultsRoot, $file.FullName)
     }
     foreach ($test in $tests) {
-        $category = if ($suite -eq 'gui') { 'GUI' } elseif ($test.testName -match 'KnownDefectsTests') { 'KnownDefect' } elseif ($test.testName -match '\.Unit\.') { 'Unit' } elseif ($test.testName -match '\.Integration\.') { 'Integration' } else { 'BDD' }
+        $definition = $definitions[[string]$test.testId]
+        $className = [string]$definition.TestMethod.className
+        $category = if ($suite -eq 'gui') { 'GUI' } elseif ($className -match 'KnownDefectsTests') { 'KnownDefect' } elseif ($className -match '\.Unit\.') { 'Unit' } elseif ($className -match '\.Integration\.') { 'Integration' } else { 'BDD' }
         $allTests += [pscustomobject]@{
             suite = $suite
             category = $category
             name = [string]$test.testName
+            class = $className
             outcome = [string]$test.outcome
             duration = [string]$test.duration
             error = [string]$test.Output.ErrorInfo.Message

@@ -25,7 +25,7 @@ dotnet restore $functionalProject --locked-mode
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 dotnet test $functionalProject -c Release --no-restore --collect:'XPlat Code Coverage' --settings $settings --results-directory (Join-Path $ResultsRoot 'functional') --logger 'trx;LogFileName=functional.trx'
 $exitCodes.functional = $LASTEXITCODE
-dotnet test $functionalProject -c Release --no-build --no-restore --filter 'Category=Unit' --collect:'XPlat Code Coverage' --settings $settings --results-directory (Join-Path $ResultsRoot 'unit') --logger 'trx;LogFileName=unit.trx'
+dotnet test $functionalProject -c Release --no-build --no-restore --filter 'TestCategory=Unit' --collect:'XPlat Code Coverage' --settings $settings --results-directory (Join-Path $ResultsRoot 'unit') --logger 'trx;LogFileName=unit.trx'
 $exitCodes.unit = $LASTEXITCODE
 
 if (-not $SkipGui) {

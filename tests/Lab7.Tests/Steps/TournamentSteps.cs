@@ -23,11 +23,11 @@ public sealed class TournamentSteps : IDisposable
         _results = new MatchResultService(_repo);
     }
 
-    [Given("a new isolated database")]
-    public void FreshDatabase() => Assert.Empty(_repo.GetAllPlayers());
+    [Given("новая изолированная база")]
+    public void FreshDatabase() => Assert.That(_repo.GetAllPlayers(), Is.Empty);
 
-    [Given("a {string} tournament with {int} players")]
-    [When("I create a {string} tournament with {int} players")]
+    [Given("турнир формата {string} на {int} игроков")]
+    [When("создаётся турнир формата {string} на {int} игроков")]
     public void CreateTournament(string format, int count)
     {
         _count = count;
@@ -40,105 +40,119 @@ public sealed class TournamentSteps : IDisposable
         _results.RebuildBracket(_tournament.Id);
     }
 
-    [Then("there are {int} registered participants")]
-    public void ParticipantCount(int expected) => Assert.Equal(expected, _repo.GetParticipants(_tournament!.Id).Count);
+    [Then("зарегистрировано {int} участников")]
+    public void ParticipantCount(int expected) => Assert.That(_repo.GetParticipants(_tournament!.Id).Count, Is.EqualTo(expected));
 
-    [Then("the bracket contains scheduled matches")]
-    public void ScheduledMatches() => Assert.Contains(_repo.GetMatches(_tournament!.Id), m => m.State == MatchState.Scheduled);
+    [Then("сетка содержит запланированные матчи")]
+    public void ScheduledMatches() => Assert.That((_repo.GetMatches(_tournament!.Id)).Any(m => m.State == MatchState.Scheduled), Is.True);
 
-    [Then("there are {int} different matches")]
+    [Then("создано {int} разных матчей")]
     public void DifferentMatches(int expected)
     {
         var matches = _repo.GetMatches(_tournament!.Id);
-        Assert.Equal(expected, matches.Count);
-        Assert.Equal(expected, matches.Select(m => (Math.Min(m.PlayerAId!.Value, m.PlayerBId!.Value), Math.Max(m.PlayerAId!.Value, m.PlayerBId!.Value))).Distinct().Count());
+        Assert.That(matches.Count, Is.EqualTo(expected));
+        Assert.That(matches.Select(m => (Math.Min(m.PlayerAId!.Value, m.PlayerBId!.Value), Math.Max(m.PlayerAId!.Value, m.PlayerBId!.Value))).Distinct().Count(), Is.EqualTo(expected));
     }
 
-    [When("the first player wins the next match with score {string}")]
+    [When("первый игрок выигрывает следующий матч со счётом {string}")]
     public void SaveResult(string score)
     {
         _match = _repo.GetMatches(_tournament!.Id).First(m => m.State == MatchState.Scheduled);
         _results.RecordResult(_match.Id, _match.PlayerAId!.Value, _match.PlayerBId!.Value, score);
     }
 
-    [Then("the winner rating is {int} and the loser rating is {int}")]
+    [Then("рейтинг победителя {int}, а проигравшего {int}")]
     public void VerifyRatings(int winner, int loser)
     {
-        Assert.Equal(winner, _repo.GetPlayer(_repo.GetParticipant(_match!.PlayerAId!.Value).RefId).Rating);
-        Assert.Equal(loser, _repo.GetPlayer(_repo.GetParticipant(_match.PlayerBId!.Value).RefId).Rating);
+        Assert.That(_repo.GetPlayer(_repo.GetParticipant(_match!.PlayerAId!.Value).RefId).Rating, Is.EqualTo(winner));
+        Assert.That(_repo.GetPlayer(_repo.GetParticipant(_match.PlayerBId!.Value).RefId).Rating, Is.EqualTo(loser));
     }
 
-    [Then("the winner has {int} tournament point")]
-    public void VerifyPoints(int expected) => Assert.Equal(expected, _repo.GetParticipant(_match!.PlayerAId!.Value).TournamentPoints);
+    [Then("у победителя {int} турнирное очко")]
+    public void VerifyPoints(int expected) => Assert.That(_repo.GetParticipant(_match!.PlayerAId!.Value).TournamentPoints, Is.EqualTo(expected));
 
-    [Then("the saved score is {string}")]
-    public void VerifyScore(string expected) => Assert.Equal(expected, _repo.GetMatch(_match!.Id).Score);
+    [Then("сохранён счёт {string}")]
+    public void VerifyScore(string expected) => Assert.That(_repo.GetMatch(_match!.Id).Score, Is.EqualTo(expected));
 
-    [When("I clear that result")]
+    [When("результат отменяется")]
     public void ClearResult() => _results.ClearResult(_match!.Id);
 
-    [Then("every player has rating {int}")]
-    public void AllRatings(int expected) => Assert.All(_repo.GetAllPlayers(), p => Assert.Equal(expected, p.Rating));
+    [Then("у каждого игрока рейтинг {int}")]
+    public void AllRatings(int expected)
+    {
+        foreach (var player in _repo.GetAllPlayers()) Assert.That(player.Rating, Is.EqualTo(expected));
+    }
 
-    [Then("no participant has tournament points")]
-    public void NoPoints() => Assert.All(_repo.GetParticipants(_tournament!.Id), p => Assert.Equal(0, p.TournamentPoints));
+    [Then("у участников нет турнирных очков")]
+    public void NoPoints()
+    {
+        foreach (var participant in _repo.GetParticipants(_tournament!.Id)) Assert.That(participant.TournamentPoints, Is.EqualTo(0));
+    }
 
-    [Then("that match is scheduled again")]
-    public void ScheduledAgain() => Assert.Equal(MatchState.Scheduled, _repo.GetMatch(_match!.Id).State);
+    [Then("матч снова запланирован")]
+    public void ScheduledAgain() => Assert.That(_repo.GetMatch(_match!.Id).State, Is.EqualTo(MatchState.Scheduled));
 
-    [When("I add an existing participant again")]
+    [When("существующий участник добавляется повторно")]
     public void AddDuplicate()
     {
         var participant = _repo.GetParticipants(_tournament!.Id)[0];
-        _error = Record.Exception(() => _results.AddParticipant(_tournament.Id, ParticipantType.Player, participant.RefId));
+        try
+        {
+            _results.AddParticipant(_tournament.Id, ParticipantType.Player, participant.RefId);
+            _error = null;
+        }
+        catch (Exception exception)
+        {
+            _error = exception;
+        }
     }
 
-    [Then("the operation is rejected without changing the participant list")]
+    [Then("операция отклонена и список участников не изменён")]
     public void DuplicateRejected()
     {
-        Assert.IsType<ValidationException>(_error);
-        Assert.Equal(_count, _repo.GetParticipants(_tournament!.Id).Count);
+        Assert.That(_error, Is.TypeOf<ValidationException>());
+        Assert.That(_repo.GetParticipants(_tournament!.Id).Count, Is.EqualTo(_count));
     }
 
-    [When("I reopen the database")]
+    [When("база открывается повторно")]
     public void Reopen()
     {
         _repo = new TournamentRepository(new Db(_path));
         _results = new MatchResultService(_repo);
     }
 
-    [When("I play all available matches")]
+    [When("сыграны все доступные матчи")]
     public void PlayAll()
     {
         var played = 0;
         while (_repo.GetMatches(_tournament!.Id).FirstOrDefault(m => m.State == MatchState.Scheduled) is { } match)
         {
-            Assert.True(played++ < _count * 3);
+            Assert.That(played++ < _count * 3, Is.True);
             _results.RecordResult(match.Id, match.PlayerAId!.Value, match.PlayerBId!.Value, "3:1");
         }
     }
 
-    [Then("the grand final is finished")]
+    [Then("гранд-финал завершён")]
     public void FinalFinished()
     {
         var round = _repo.GetRounds(_tournament!.Id).Single(r => r.Bracket == BracketKind.Final);
-        Assert.Equal(MatchState.Finished, _repo.GetMatches(_tournament.Id).Single(m => m.RoundId == round.Id).State);
+        Assert.That(_repo.GetMatches(_tournament.Id).Single(m => m.RoundId == round.Id).State, Is.EqualTo(MatchState.Finished));
     }
 
-    [Then("the sum of player ratings is unchanged")]
-    public void RatingSum() => Assert.Equal(_count * 1000, _repo.GetAllPlayers().Sum(p => p.Rating));
+    [Then("сумма рейтингов игроков не изменилась")]
+    public void RatingSum() => Assert.That(_repo.GetAllPlayers().Sum(p => p.Rating), Is.EqualTo(_count * 1000));
 
-    [Then("the bracket contains a free pass")]
-    public void ContainsBye() => Assert.Contains(_repo.GetMatches(_tournament!.Id), m => m.State == MatchState.Bye);
+    [Then("сетка содержит свободный проход")]
+    public void ContainsBye() => Assert.That((_repo.GetMatches(_tournament!.Id)).Any(m => m.State == MatchState.Bye), Is.True);
 
-    [When("I register a player in an uncommitted transaction")]
+    [When("игрок зарегистрирован в транзакции без фиксации")]
     public void RegisterAndRollback()
     {
         using (_repo.BeginTransaction()) _repo.AddPlayer("Откат BDD");
     }
 
-    [Then("the player registry is empty")]
-    public void EmptyRegistry() => Assert.Empty(_repo.GetAllPlayers());
+    [Then("реестр игроков пуст")]
+    public void EmptyRegistry() => Assert.That(_repo.GetAllPlayers(), Is.Empty);
 
     public void Dispose()
     {

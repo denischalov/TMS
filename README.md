@@ -51,7 +51,7 @@ dotnet test tests/TournamentApp.Tests/TournamentApp.Tests.csproj -c Release --fi
 
 ## Лабораторная № 7 по тестированию
 
-Новый набор использует .NET 10, xUnit v3, Reqnroll и FlaUI. Модульные, интеграционные, BDD и GUI-тесты дополнены нагрузочным стендом для настоящей SQLite.
+Набор использует .NET 10, NUnit, Moq, Reqnroll, FlaUI и Coverlet. Модульные, интеграционные, BDD и GUI-тесты дополнены нагрузочным стендом для настоящей SQLite. Регрессии ЛР7 перенесены в `tests/Lab7.Tests/Regression`; старый проект тестов других лабораторных остаётся отдельным.
 
 ```powershell
 pwsh -NoProfile -File ./scripts/lab7/Run.ps1
@@ -60,3 +60,11 @@ pwsh -NoProfile -File ./scripts/lab7/Run.ps1
 Для запуска GUI нужен разблокированный рабочий стол Windows. Для CI предусмотрен параметр `-SkipGui`. Скрипт выполняет все этапы и возвращает код 1 при обнаружении ошибок программы.
 
 Документы: [Лаб7_тестирование.docx](docs/lab7-testing/Лаб7_тестирование.docx) и [Лаб7_объяснение_и_защита.docx](docs/lab7-testing/Лаб7_объяснение_и_защита.docx). Результаты запусков создаются локально в `artifacts/lab7/latest`. Исходный код приложения в рамках лабораторной не изменён.
+
+Профилирование нагрузки:
+
+```powershell
+pwsh -NoProfile -File ./scripts/lab7/Profile.ps1
+```
+
+Скрипт сохраняет `load.nettrace`, `top-methods.txt` и отдельную сводку в `artifacts/lab7/profile`. При первом запуске устанавливается локальный dotnet-trace. Нагрузка показывает среднее и максимальное время операций, пропускную способность, процессорное время и выделенную управляемую память.

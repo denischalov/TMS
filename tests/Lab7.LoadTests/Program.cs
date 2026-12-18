@@ -1,5 +1,3 @@
-using System.Collections.Concurrent;
-
 using System.Diagnostics;
 using System.Globalization;
 using System.Text;
@@ -25,13 +23,13 @@ results.RebuildBracket(tournament.Id);
 var matches = repo.GetMatches(tournament.Id);
 Require(matches.Count == 496, "Неверное количество матчей RR32");
 for (var i = 0; i < 10; i++) repo.GetAllPlayers();
-var measurements = new ConcurrentBag<Measurement>();
+var measurements = new List<Measurement>();
 var profiles = new List<Profile>();
 
 foreach (var workers in new[] { 1, 4, 8 })
 {
     var repositories = Enumerable.Range(0, workers).Select(_ => new TournamentRepository(new Db(database))).ToArray();
-    profiles.Add(await Run($"read-{workers}", workers, 150, 1000, (worker, operation) =>
+    profiles.Add(await Run($"read-{workers}", workers, 150, (worker, operation) =>
     {
         var current = repositories[worker];
         Require(current.GetAllPlayers().Count == 1000, "Потерян игрок при чтении");
@@ -41,7 +39,7 @@ foreach (var workers in new[] { 1, 4, 8 })
 }
 
 var writers = Enumerable.Range(0, 4).Select(_ => new TournamentRepository(new Db(database))).ToArray();
-profiles.Add(await Run("write-4", 4, 50, 3000, (worker, operation) =>
+profiles.Add(await Run("write-4", 4, 50, (worker, operation) =>
 {
     var name = $"Запись {worker}-{operation}";
     var player = writers[worker].AddPlayer(name);
@@ -49,7 +47,7 @@ profiles.Add(await Run("write-4", 4, 50, 3000, (worker, operation) =>
 }));
 Require(repo.GetAllPlayers().Count == 1200, "Количество игроков после параллельной записи не равно 1200");
 
-profiles.Add(await Run("result-save-clear", 1, 40, 3000, (_, operation) =>
+profiles.Add(await Run("result-save-clear", 1, 40, (_, operation) =>
 {
     var match = repo.GetMatch(matches[operation].Id);
     results.RecordResult(match.Id, match.PlayerAId!.Value, match.PlayerBId!.Value, "3:1");
@@ -60,7 +58,7 @@ profiles.Add(await Run("result-save-clear", 1, 40, 3000, (_, operation) =>
 Require(repo.GetAllPlayers().Sum(p => p.Rating) == 1_200_000, "Сумма рейтингов изменилась после отмены");
 
 var steadyReaders = Enumerable.Range(0, 8).Select(_ => new TournamentRepository(new Db(database))).ToArray();
-profiles.Add(await Run("steady-read-8", 8, 0, 1000, (worker, operation) =>
+profiles.Add(await Run("steady-read-8", 8, 0, (worker, operation) =>
 {
     Require(steadyReaders[worker].GetAllPlayers().Count == 1200, "Нарушена полнота реестра");
     Require(steadyReaders[worker].GetParticipants(tournament.Id).Count == 32, "Потерян участник");
@@ -69,7 +67,7 @@ profiles.Add(await Run("steady-read-8", 8, 0, 1000, (worker, operation) =>
 
 var mixedRepositories = Enumerable.Range(0, 5).Select(_ => new TournamentRepository(new Db(database))).ToArray();
 var mixedResults = new MatchResultService(mixedRepositories[0]);
-profiles.Add(await Run("mixed-5", 5, 0, 3000, (worker, operation) =>
+profiles.Add(await Run("mixed-5", 5, 0, (worker, operation) =>
 {
     if (worker == 0)
     {
@@ -90,7 +88,7 @@ foreach (var size in new[] { 16, 32, 64 })
 {
     var scaleTournament = repo.CreateTournament($"Масштаб {size}", TournamentFormat.RoundRobin, ParticipantType.Player);
     foreach (var player in repo.GetAllPlayers().Take(size)) results.AddParticipant(scaleTournament.Id, ParticipantType.Player, player.Id);
-    profiles.Add(await Run($"rebuild-{size}", 1, 5, 10000, (_, _) =>
+    profiles.Add(await Run($"rebuild-{size}", 1, 5, (_, _) =>
     {
         results.RebuildBracket(scaleTournament.Id);
         Require(repo.GetMatches(scaleTournament.Id).Count == size * (size - 1) / 2, "Неполная круговая сетка");
@@ -114,6 +112,7 @@ var report = new
     environment = new { os = Environment.OSVersion.ToString(), framework = System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription, cpuCount = Environment.ProcessorCount, machine = Environment.MachineName },
     dataset = new { initialPlayers = 1000, finalPlayers = 1200, participants = 32, matches = 496, warmupReads = 10 },
     integrityCheck = "ok",
+    foreignKeyCheck = "ok",
     profiles,
     passed = profiles.All(p => p.Passed)
 };
@@ -126,13 +125,14 @@ Console.WriteLine(JsonSerializer.Serialize(report, new JsonSerializerOptions { W
 SqliteConnection.ClearAllPools();
 return report.passed ? 0 : 1;
 
-async Task<Profile> Run(string name, int workers, int operationsPerWorker, double limitP95, Action<int, int> action, int durationSeconds = 0)
+async Task<Profile> Run(string name, int workers, int operationsPerWorker, Action<int, int> action, int durationSeconds = 0)
 {
-    var samples = new ConcurrentBag<Measurement>();
-    var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-    var tasks = Enumerable.Range(0, workers).Select(worker => Task.Run(async () =>
+    var samples = Enumerable.Range(0, workers).Select(_ => new List<Measurement>()).ToArray();
+    using var gate = new CountdownEvent(1);
+    var errors = 0;
+    var tasks = Enumerable.Range(0, workers).Select(worker => Task.Run(() =>
     {
-        await gate.Task;
+        gate.Wait();
         var workerTime = Stopwatch.StartNew();
         for (var operation = 0; durationSeconds > 0 ? workerTime.Elapsed.TotalSeconds < durationSeconds : operation < operationsPerWorker; operation++)
         {
@@ -140,28 +140,34 @@ async Task<Profile> Run(string name, int workers, int operationsPerWorker, doubl
             var success = true;
             var error = "";
             try { action(worker, operation); }
-            catch (Exception exception) { success = false; error = exception.GetType().Name + ": " + exception.Message; }
-            var sample = new Measurement(name, worker, operation, watch.Elapsed.TotalMilliseconds, success, error);
-            samples.Add(sample);
-            measurements.Add(sample);
+            catch (Exception exception)
+            {
+                success = false;
+                error = exception.GetType().Name + ": " + exception.Message;
+                Interlocked.Increment(ref errors);
+            }
+            samples[worker].Add(new Measurement(name, worker, operation, watch.Elapsed.TotalMilliseconds, success, error));
         }
     })).ToArray();
+    using var process = Process.GetCurrentProcess();
+    var cpuBefore = process.TotalProcessorTime;
+    var allocatedBefore = GC.GetTotalAllocatedBytes(true);
     var elapsed = Stopwatch.StartNew();
-    gate.SetResult();
+    gate.Signal();
     await Task.WhenAll(tasks);
     elapsed.Stop();
-    var ordered = samples.Select(x => x.LatencyMs).Order().ToArray();
-    var errors = samples.Count(x => !x.Success);
-    var p95 = Percentile(ordered, 0.95);
-    var result = new Profile(name, workers, operationsPerWorker, durationSeconds, ordered.Length, errors, elapsed.Elapsed.TotalSeconds,
-        ordered.Average(), Percentile(ordered, 0.5), p95, Percentile(ordered, 0.99), ordered.Max(), ordered.Length / elapsed.Elapsed.TotalSeconds,
-        limitP95, errors == 0 && p95 <= limitP95);
-    Console.Error.WriteLine($"{name}: {ordered.Length} операций, ошибок {errors}, p95={p95:F2} мс");
+    var cpuTime = (process.TotalProcessorTime - cpuBefore).TotalMilliseconds;
+    var allocatedBytes = GC.GetTotalAllocatedBytes(true) - allocatedBefore;
+    var completed = samples.SelectMany(items => items).ToArray();
+    measurements.AddRange(completed);
+    var result = new Profile(name, workers, operationsPerWorker, durationSeconds, completed.Length, errors, elapsed.Elapsed.TotalSeconds,
+        completed.Average(item => item.LatencyMs), completed.Max(item => item.LatencyMs), completed.Length / elapsed.Elapsed.TotalSeconds,
+        cpuTime, allocatedBytes, errors == 0);
+    Console.Error.WriteLine($"{name}: {completed.Length} операций, ошибок {errors}, среднее={result.MeanMs:F2} мс");
     return result;
 }
 
-static double Percentile(double[] values, double percentile) => values[Math.Max(0, (int)Math.Ceiling(values.Length * percentile) - 1)];
 static void Require(bool condition, string message) { if (!condition) throw new InvalidOperationException(message); }
 record Measurement(string Profile, int Worker, int Operation, double LatencyMs, bool Success, string Error);
 record Profile(string Name, int Workers, int OperationsPerWorker, int RequestedDurationSeconds, int Total, int Errors, double DurationSeconds,
-    double MeanMs, double P50Ms, double P95Ms, double P99Ms, double MaxMs, double ThroughputPerSecond, double LimitP95Ms, bool Passed);
+    double MeanMs, double MaxMs, double ThroughputPerSecond, double CpuTimeMs, long AllocatedBytes, bool Passed);

@@ -1,84 +1,109 @@
 using TournamentApp.Core;
 
 using TournamentApp.ViewModels;
+using Moq;
 
 namespace Lab7.Tests.Unit;
 
-[Trait("Category", "Unit")]
+[Category("Unit")]
 public class DomainTests
 {
-    [Theory]
-    [InlineData(TournamentFormat.SingleElimination, "Single elimination")]
-    [InlineData(TournamentFormat.DoubleElimination, "Double elimination")]
-    [InlineData(TournamentFormat.RoundRobin, "Round robin")]
-    [InlineData((TournamentFormat)99, "99")]
+
+    [TestCase(TournamentFormat.SingleElimination, "Single elimination")]
+    [TestCase(TournamentFormat.DoubleElimination, "Double elimination")]
+    [TestCase(TournamentFormat.RoundRobin, "Round robin")]
+    [TestCase((TournamentFormat)99, "99")]
     public void FormatLabel_PreservesMeaning(TournamentFormat format, string expected) =>
-        Assert.Equal(expected, Constants.FormatName(format));
+        Assert.That(Constants.FormatName(format), Is.EqualTo(expected));
 
-    [Theory]
-    [InlineData(MatchState.Pending, "Не сформирован")]
-    [InlineData(MatchState.Scheduled, "Запланирован")]
-    [InlineData(MatchState.Finished, "Завершён")]
-    [InlineData(MatchState.Bye, "Bye (свободный проход)")]
-    [InlineData((MatchState)99, "99")]
+    [TestCase(MatchState.Pending, "Не сформирован")]
+    [TestCase(MatchState.Scheduled, "Запланирован")]
+    [TestCase(MatchState.Finished, "Завершён")]
+    [TestCase(MatchState.Bye, "Bye (свободный проход)")]
+    [TestCase((MatchState)99, "99")]
     public void MatchLabel_CoversEveryState(MatchState state, string expected) =>
-        Assert.Equal(expected, Constants.StateName(state));
+        Assert.That(Constants.StateName(state), Is.EqualTo(expected));
 
-    [Theory]
-    [InlineData(ParticipantType.Player, "Игрок")]
-    [InlineData(ParticipantType.Team, "Команда")]
+    [TestCase(ParticipantType.Player, "Игрок")]
+    [TestCase(ParticipantType.Team, "Команда")]
     public void ParticipantLabel_DistinguishesPlayersAndTeams(ParticipantType type, string expected) =>
-        Assert.Equal(expected, Constants.ParticipantTypeName(type));
+        Assert.That(Constants.ParticipantTypeName(type), Is.EqualTo(expected));
 
-    [Theory]
-    [InlineData(BracketKind.Winners, 2, "Сетка победителей, этап 2")]
-    [InlineData(BracketKind.Losers, 3, "Сетка проигравших, этап 3")]
-    [InlineData(BracketKind.Final, 1, "Финал")]
-    [InlineData((BracketKind)99, 4, "Этап 4")]
+    [TestCase(BracketKind.Winners, 2, "Сетка победителей, этап 2")]
+    [TestCase(BracketKind.Losers, 3, "Сетка проигравших, этап 3")]
+    [TestCase(BracketKind.Final, 1, "Финал")]
+    [TestCase((BracketKind)99, 4, "Этап 4")]
     public void BracketLabel_UsesRoundNumber(BracketKind kind, int round, string expected) =>
-        Assert.Equal(expected, Constants.BracketName(kind, round));
+        Assert.That(Constants.BracketName(kind, round), Is.EqualTo(expected));
 
-    [Theory]
-    [InlineData("  Кубок ПИН-33  ", "Кубок ПИН-33")]
-    [InlineData("O'Brien", "O'Brien")]
-    [InlineData("<script>test</script>", "<script>test</script>")]
-    [InlineData("Игрок №1", "Игрок №1")]
+    [TestCase("  Кубок ПИН-33  ", "Кубок ПИН-33")]
+    [TestCase("O'Brien", "O'Brien")]
+    [TestCase("<script>test</script>", "<script>test</script>")]
+    [TestCase("Игрок №1", "Игрок №1")]
     public void Names_PreserveLiteralUnicodeAndPunctuation(string value, string expected) =>
-        Assert.Equal(expected, Validator.RequireTournamentName(value));
+        Assert.That(Validator.RequireTournamentName(value), Is.EqualTo(expected));
 
-    [Theory]
-    [InlineData("0:1", "0:1")]
-    [InlineData("1:0", "1:0")]
-    [InlineData("000:001", "0:1")]
-    [InlineData("2147483647:2147483646", "2147483647:2147483646")]
+    [TestCase("0:1", "0:1")]
+    [TestCase("1:0", "1:0")]
+    [TestCase("000:001", "0:1")]
+    [TestCase("2147483647:2147483646", "2147483647:2147483646")]
     public void Score_AcceptsIntegerBoundaries(string value, string expected) =>
-        Assert.Equal(expected, Validator.NormalizeScore(value));
+        Assert.That(Validator.NormalizeScore(value), Is.EqualTo(expected));
 
-    [Theory]
-    [InlineData("1.5:2")]
-    [InlineData("1,5:2")]
-    [InlineData("2:2147483648")]
-    [InlineData("1:word")]
+    [TestCase("1.5:2")]
+    [TestCase("1,5:2")]
+    [TestCase("2:2147483648")]
+    [TestCase("1:word")]
     public void Score_RejectsFractionOverflowAndText(string value) =>
         Assert.Throws<ValidationException>(() => Validator.NormalizeScore(value));
 
-    [Fact]
+    [Test]
+    [Category("Mock")]
     public void RelayCommand_InvokesActionWithOriginalParameter()
     {
-        object? actual = null;
-        var command = new RelayCommand(parameter => actual = parameter);
         var parameter = new object();
-        Assert.True(command.CanExecute(parameter));
+        var action = new Mock<Action<object?>>(MockBehavior.Strict);
+        action.Setup(callback => callback(parameter));
+        var command = new RelayCommand(action.Object);
+        Assert.That(command.CanExecute(parameter), Is.True);
         command.Execute(parameter);
-        Assert.Same(parameter, actual);
+        action.Verify(callback => callback(parameter), Times.Once);
+        action.VerifyNoOtherCalls();
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
+    [TestCase(false)]
+    [TestCase(true)]
+    [Category("Mock")]
     public void RelayCommand_ExposesCanExecutePredicate(bool allowed)
     {
-        var command = new RelayCommand(_ => { }, _ => allowed);
-        Assert.Equal(allowed, command.CanExecute(null));
+        var parameter = new object();
+        var predicate = new Mock<Func<object?, bool>>(MockBehavior.Strict);
+        predicate.Setup(callback => callback(parameter)).Returns(allowed);
+        var command = new RelayCommand(_ => { }, predicate.Object);
+        Assert.That(command.CanExecute(parameter), Is.EqualTo(allowed));
+        predicate.Verify(callback => callback(parameter), Times.Once);
+        predicate.VerifyNoOtherCalls();
+    }
+
+    [Test]
+    [Category("Mock")]
+    public void RelayCommand_ExecutePassesNullToAction()
+    {
+        var action = new Mock<Action<object?>>(MockBehavior.Strict);
+        action.Setup(callback => callback(null));
+        var command = new RelayCommand(action.Object);
+        command.Execute(null);
+        action.Verify(callback => callback(null), Times.Once);
+        action.VerifyNoOtherCalls();
+    }
+
+    [Test]
+    [Category("Mock")]
+    public void RelayCommand_CanExecuteDoesNotInvokeAction()
+    {
+        var action = new Mock<Action<object?>>(MockBehavior.Strict);
+        var command = new RelayCommand(action.Object);
+        Assert.That(command.CanExecute(null), Is.True);
+        action.Verify(callback => callback(It.IsAny<object?>()), Times.Never);
     }
 }

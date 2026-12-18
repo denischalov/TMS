@@ -10,18 +10,22 @@ using TournamentApp.Data;
 
 namespace Lab7.GuiTests;
 
-[Trait("Category", "GUI")]
-public sealed class DesktopTests : IDisposable
+[Category("GUI")]
+public sealed class DesktopTests
 {
-    private readonly string _runDirectory;
-    private readonly string _evidenceDirectory;
-    private readonly UIA3Automation _automation = new();
-    private readonly TournamentRepository _repo;
+    private string _runDirectory = null!;
+    private string _evidenceDirectory = null!;
+    private UIA3Automation _automation = null!;
+    private TournamentRepository _repo = null!;
     private Application? _application;
     private Window? _window;
 
-    public DesktopTests()
+    [SetUp]
+    public void SetUp()
     {
+        _application = null;
+        _window = null;
+        _automation = new UIA3Automation();
         var root = new DirectoryInfo(AppContext.BaseDirectory);
         while (root is not null && !File.Exists(Path.Combine(root.FullName, "TournamentApp.sln"))) root = root.Parent;
         if (root is null) throw new DirectoryNotFoundException("Корень репозитория TMS не найден");
@@ -38,24 +42,23 @@ public sealed class DesktopTests : IDisposable
         _repo = new TournamentRepository(new Db(Path.Combine(_runDirectory, "tournaments.db")));
     }
 
-    [Fact]
+    [Test]
     public void GUI01_MainWindowExposesFiveWorkingTabs()
     {
         Start();
         var tabs = Window.FindAllDescendants(cf => cf.ByControlType(ControlType.TabItem));
-        Assert.Equal(5, tabs.Length);
+        Assert.That(tabs.Length, Is.EqualTo(5));
         foreach (var title in new[] { "Турниры", "Игроки", "Команды", "Участники турнира", "Сетка и результаты" })
         {
             SelectTab(title);
-            Assert.True(tabs.Single(t => t.Name.Contains(title)).Patterns.SelectionItem.Pattern.IsSelected.Value);
+            Assert.That(tabs.Single(t => t.Name.Contains(title)).Patterns.SelectionItem.Pattern.IsSelected.Value, Is.True);
         }
         Snapshot("GUI01-navigation");
     }
 
-    [Theory]
-    [InlineData(0, TournamentFormat.SingleElimination)]
-    [InlineData(1, TournamentFormat.DoubleElimination)]
-    [InlineData(2, TournamentFormat.RoundRobin)]
+    [TestCase(0, TournamentFormat.SingleElimination)]
+    [TestCase(1, TournamentFormat.DoubleElimination)]
+    [TestCase(2, TournamentFormat.RoundRobin)]
     public void GUI02_CreateTournamentPersistsSelectedFormat(int index, TournamentFormat expected)
     {
         Start();
@@ -64,13 +67,13 @@ public sealed class DesktopTests : IDisposable
         form.FindAllDescendants(cf => cf.ByControlType(ControlType.ComboBox))[0].AsComboBox().Select(index);
         Button("Создать турнир").Invoke();
         WaitFor(() => _repo.GetAllTournaments().Count == 1);
-        var tournament = Assert.Single(_repo.GetAllTournaments());
-        Assert.Equal("GUI Кубок", tournament.Name);
-        Assert.Equal(expected, tournament.Format);
+        var tournament = (_repo.GetAllTournaments()).Single();
+        Assert.That(tournament.Name, Is.EqualTo("GUI Кубок"));
+        Assert.That(tournament.Format, Is.EqualTo(expected));
         Snapshot($"GUI02-format-{index}");
     }
 
-    [Fact]
+    [Test]
     public void GUI03_RegisterPlayerTrimsNameAndPersistsRating()
     {
         Start();
@@ -78,13 +81,13 @@ public sealed class DesktopTests : IDisposable
         Group("Регистрация игрока").FindFirstDescendant(cf => cf.ByControlType(ControlType.Edit))!.AsTextBox().Text = "  GUI Игрок  ";
         Button("Зарегистрировать").Invoke();
         WaitFor(() => _repo.GetAllPlayers().Count == 1);
-        var player = Assert.Single(_repo.GetAllPlayers());
-        Assert.Equal("GUI Игрок", player.Name);
-        Assert.Equal(1000, player.Rating);
+        var player = (_repo.GetAllPlayers()).Single();
+        Assert.That(player.Name, Is.EqualTo("GUI Игрок"));
+        Assert.That(player.Rating, Is.EqualTo(1000));
         Snapshot("GUI03-registration");
     }
 
-    [Fact]
+    [Test]
     public void GUI04_DuplicatePlayerDisplaysValidationDialog()
     {
         _repo.AddPlayer("GUI Игрок");
@@ -93,24 +96,23 @@ public sealed class DesktopTests : IDisposable
         Group("Регистрация игрока").FindFirstDescendant(cf => cf.ByControlType(ControlType.Edit))!.AsTextBox().Text = "GUI Игрок";
         Button("Зарегистрировать").Invoke();
         AssertValidation("уже зарегистрирован", "GUI04-duplicate");
-        Assert.Single(_repo.GetAllPlayers());
+        (_repo.GetAllPlayers()).Single();
     }
 
-    [Fact]
+    [Test]
     public void GUI05_EmptyTournamentDisplaysValidationDialog()
     {
         Start();
         Group("Создание нового турнира").FindFirstDescendant(cf => cf.ByControlType(ControlType.Edit))!.AsTextBox().Text = "   ";
         Button("Создать турнир").Invoke();
         AssertValidation("Не указано обязательное", "GUI05-empty");
-        Assert.Empty(_repo.GetAllTournaments());
+        Assert.That(_repo.GetAllTournaments(), Is.Empty);
     }
 
-    [Theory]
-    [InlineData("-1", "2", "отрицательным")]
-    [InlineData("2", "-1", "отрицательным")]
-    [InlineData("2", "2", "Ничья невозможна")]
-    [InlineData("abc", "2", "двумя целыми числами")]
+    [TestCase("-1", "2", "отрицательным")]
+    [TestCase("2", "-1", "отрицательным")]
+    [TestCase("2", "2", "Ничья невозможна")]
+    [TestCase("abc", "2", "двумя целыми числами")]
     public void GUI06_InvalidScoreDoesNotChangeDatabase(string a, string b, string error)
     {
         var match = SeedMatch();
@@ -119,11 +121,11 @@ public sealed class DesktopTests : IDisposable
         SetScore(a, b);
         Button("Сохранить результат").Invoke();
         AssertValidation(error, $"GUI06-{a}-{b}");
-        Assert.Equal(MatchState.Scheduled, _repo.GetMatch(match.Id).State);
-        Assert.All(_repo.GetAllPlayers(), p => Assert.Equal(1000, p.Rating));
+        Assert.That(_repo.GetMatch(match.Id).State, Is.EqualTo(MatchState.Scheduled));
+        foreach (var p in _repo.GetAllPlayers()) { Assert.That(p.Rating, Is.EqualTo(1000)); }
     }
 
-    [Fact]
+    [Test]
     public void GUI07_ResultShowsStandingsAndClearRestoresData()
     {
         var match = SeedMatch();
@@ -133,18 +135,18 @@ public sealed class DesktopTests : IDisposable
         Button("Сохранить результат").Invoke();
         WaitFor(() => _repo.GetMatch(match.Id).State == MatchState.Finished);
         WaitFor(() => Window.FindAllDescendants(cf => cf.ByControlType(ControlType.Text)).Any(e => e.Name.Contains("Турнир завершён")));
-        Assert.Equal("3:1", _repo.GetMatch(match.Id).Score);
-        Assert.Equal(new[] { 975, 1025 }, _repo.GetAllPlayers().Select(p => p.Rating).Order());
-        Assert.Contains(Window.FindAllDescendants(cf => cf.ByControlType(ControlType.Text)), e => e.Name.Contains("1-е место"));
+        Assert.That(_repo.GetMatch(match.Id).Score, Is.EqualTo("3:1"));
+        Assert.That(_repo.GetAllPlayers().Select(p => p.Rating).Order(), Is.EqualTo(new[] { 975, 1025 }));
+        Assert.That((Window.FindAllDescendants(cf => cf.ByControlType(ControlType.Text))).Any(e => e.Name.Contains("1-е место")), Is.True);
         Snapshot("GUI07-finished-standings");
         OpenMatch(false);
         Button("Отменить / Очистить результат").Invoke();
         WaitFor(() => _repo.GetMatch(match.Id).State == MatchState.Scheduled);
-        Assert.All(_repo.GetAllPlayers(), p => Assert.Equal(1000, p.Rating));
+        foreach (var p in _repo.GetAllPlayers()) { Assert.That(p.Rating, Is.EqualTo(1000)); }
         Snapshot("GUI07-cleared");
     }
 
-    [Fact]
+    [Test]
     public void GUI08_ResetFormDoesNotSaveTypedScore()
     {
         var match = SeedMatch();
@@ -153,8 +155,8 @@ public sealed class DesktopTests : IDisposable
         SetScore("9", "2");
         Button("Сбросить форму").Invoke();
         WaitFor(() => Window.FindFirstDescendant(cf => cf.ByAutomationId("ScoreA"))!.AsTextBox().Text == "");
-        Assert.Equal("", Window.FindFirstDescendant(cf => cf.ByAutomationId("ScoreB"))!.AsTextBox().Text);
-        Assert.Equal(MatchState.Scheduled, _repo.GetMatch(match.Id).State);
+        Assert.That(Window.FindFirstDescendant(cf => cf.ByAutomationId("ScoreB"))!.AsTextBox().Text, Is.EqualTo(""));
+        Assert.That(_repo.GetMatch(match.Id).State, Is.EqualTo(MatchState.Scheduled));
         Snapshot("GUI08-reset");
     }
 
@@ -164,7 +166,7 @@ public sealed class DesktopTests : IDisposable
     {
         _application = Application.Launch(new ProcessStartInfo(Path.Combine(_runDirectory, "TournamentApp.exe")) { WorkingDirectory = _runDirectory });
         _window = _application.GetMainWindow(_automation, TimeSpan.FromSeconds(20));
-        Assert.NotNull(_window);
+        Assert.That(_window, Is.Not.Null);
         WaitFor(() => Window.FindAllDescendants(cf => cf.ByControlType(ControlType.TabItem)).Length == 5);
     }
 
@@ -187,7 +189,7 @@ public sealed class DesktopTests : IDisposable
             results.AddParticipant(tournament.Id, ParticipantType.Player, player.Id);
         }
         results.RebuildBracket(tournament.Id);
-        return Assert.Single(_repo.GetMatches(tournament.Id));
+        return (_repo.GetMatches(tournament.Id)).Single();
     }
 
     private void OpenMatch(bool selectTournament = true)
@@ -216,7 +218,7 @@ public sealed class DesktopTests : IDisposable
         Window? dialog = null;
         WaitFor(() => (dialog = Window.ModalWindows.FirstOrDefault(w => w.Title == "Ошибка ввода данных")) is not null);
         var text = string.Join(" ", dialog!.FindAllDescendants().Select(e => e.Name));
-        Assert.Contains(expected, text);
+        Assert.That(text, Does.Contain(expected));
         dialog.CaptureToFile(Path.Combine(_evidenceDirectory, evidence + ".png"));
         dialog.FindFirstDescendant(cf => cf.ByControlType(ControlType.Button))!.AsButton().Invoke();
     }
@@ -235,7 +237,8 @@ public sealed class DesktopTests : IDisposable
         throw new TimeoutException("Ожидаемое состояние интерфейса не наступило", last);
     }
 
-    public void Dispose()
+    [TearDown]
+    public void TearDown()
     {
         if (_application is not null)
         {

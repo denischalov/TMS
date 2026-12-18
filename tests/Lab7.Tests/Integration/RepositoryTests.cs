@@ -2,39 +2,39 @@ using Microsoft.Data.Sqlite;
 
 using TournamentApp.Core;
 using TournamentApp.Data;
-using TournamentApp.Tests.Integration;
+using Lab7.Tests.Regression.Integration;
 
 namespace Lab7.Tests.Integration;
 
-[Trait("Category", "Integration")]
+[Category("Integration")]
 public class RepositoryTests : TournamentFixture
 {
-    [Theory]
-    [InlineData("O'Brien")]
-    [InlineData("Иван; DROP TABLE players; --")]
-    [InlineData("Игрок № 1")]
+
+    [TestCase("O'Brien")]
+    [TestCase("Иван; DROP TABLE players; --")]
+    [TestCase("Игрок № 1")]
     public void PlayerName_IsStoredAsLiteralSqlParameter(string name)
     {
         var player = Repo.AddPlayer(name);
-        Assert.Equal(name, Repo.GetPlayer(player.Id).Name);
-        Assert.Single(Repo.GetAllPlayers());
-        Assert.NotNull(Repo.AddPlayer("Следующий"));
+        Assert.That(Repo.GetPlayer(player.Id).Name, Is.EqualTo(name));
+        (Repo.GetAllPlayers()).Single();
+        Assert.That(Repo.AddPlayer("Следующий"), Is.Not.Null);
     }
 
-    [Fact]
+    [Test]
     public void Database_EnablesForeignKeysAndWal()
     {
         using var connection = new Db(DatabasePath).Open();
         using var command = connection.CreateCommand();
         command.CommandText = "PRAGMA foreign_keys";
-        Assert.Equal(1L, command.ExecuteScalar());
+        Assert.That(command.ExecuteScalar(), Is.EqualTo(1L));
         command.CommandText = "PRAGMA journal_mode";
-        Assert.Equal("wal", command.ExecuteScalar());
+        Assert.That(command.ExecuteScalar(), Is.EqualTo("wal"));
         command.CommandText = "PRAGMA integrity_check";
-        Assert.Equal("ok", command.ExecuteScalar());
+        Assert.That(command.ExecuteScalar(), Is.EqualTo("ok"));
     }
 
-    [Fact]
+    [Test]
     public void NestedTransaction_IsRejectedAndOuterTransactionRollsBack()
     {
         using (Repo.BeginTransaction())
@@ -42,10 +42,10 @@ public class RepositoryTests : TournamentFixture
             Repo.AddPlayer("Откат");
             Assert.Throws<InvalidOperationException>(() => Repo.BeginTransaction());
         }
-        Assert.Empty(Repo.GetAllPlayers());
+        Assert.That(Repo.GetAllPlayers(), Is.Empty);
     }
 
-    [Fact]
+    [Test]
     public void DuplicatePlayer_DoesNotLeavePartialTransaction()
     {
         Repo.AddPlayer("Первый");
@@ -56,10 +56,10 @@ public class RepositoryTests : TournamentFixture
             Repo.AddPlayer("Первый");
             transaction.Commit();
         });
-        Assert.Equal("Первый", Assert.Single(Repo.GetAllPlayers()).Name);
+        Assert.That((Repo.GetAllPlayers()).Single().Name, Is.EqualTo("Первый"));
     }
 
-    [Fact]
+    [Test]
     public void TeamMembership_UpdatesAndRecalculatesAverage()
     {
         var a = Repo.AddPlayer("A");
@@ -68,54 +68,54 @@ public class RepositoryTests : TournamentFixture
         var team = Repo.AddTeam("Команда", [a.Id]);
         Repo.UpdateTeamMembers(team.Id, [a.Id, b.Id]);
         var saved = Repo.GetTeam(team.Id);
-        Assert.Equal(new[] { a.Id, b.Id }, saved.MemberPlayerIds.Order());
-        Assert.Equal(1050, saved.GetRating());
+        Assert.That(saved.MemberPlayerIds.Order(), Is.EqualTo(new[] { a.Id, b.Id }));
+        Assert.That(saved.GetRating(), Is.EqualTo(1050));
     }
 
-    [Fact]
+    [Test]
     public void DeleteTournament_CascadesOnlyItsOwnData()
     {
         var (tournament, _) = Create(TournamentFormat.RoundRobin, 4);
         var other = Repo.CreateTournament("Другой", TournamentFormat.SingleElimination, ParticipantType.Player);
         Repo.DeleteTournament(tournament.Id);
-        Assert.Empty(Repo.GetMatches(tournament.Id));
-        Assert.Empty(Repo.GetRounds(tournament.Id));
-        Assert.Empty(Repo.GetParticipants(tournament.Id));
-        Assert.Equal(other.Id, Assert.Single(Repo.GetAllTournaments()).Id);
-        Assert.Equal(4, Repo.GetAllPlayers().Count);
+        Assert.That(Repo.GetMatches(tournament.Id), Is.Empty);
+        Assert.That(Repo.GetRounds(tournament.Id), Is.Empty);
+        Assert.That(Repo.GetParticipants(tournament.Id), Is.Empty);
+        Assert.That((Repo.GetAllTournaments()).Single().Id, Is.EqualTo(other.Id));
+        Assert.That(Repo.GetAllPlayers().Count, Is.EqualTo(4));
     }
 
-    [Fact]
+    [Test]
     public void DeleteTeam_DeletesMembershipAndKeepsPlayers()
     {
         var player = Repo.AddPlayer("A");
         var team = Repo.AddTeam("Команда", [player.Id]);
         Repo.DeleteTeam(team.Id);
-        Assert.Empty(Repo.GetAllTeams());
-        Assert.Single(Repo.GetAllPlayers());
+        Assert.That(Repo.GetAllTeams(), Is.Empty);
+        (Repo.GetAllPlayers()).Single();
         using var connection = new Db(DatabasePath).Open();
         using var command = connection.CreateCommand();
         command.CommandText = "SELECT COUNT(*) FROM team_members";
-        Assert.Equal(0L, command.ExecuteScalar());
+        Assert.That(command.ExecuteScalar(), Is.EqualTo(0L));
     }
 
-    [Fact]
+    [Test]
     public void ForeignKey_RejectsParticipantWithoutTournament()
     {
         var error = Assert.Throws<SqliteException>(() => Repo.AddParticipant(999, ParticipantType.Player, 1, "A", 1000));
-        Assert.Equal(19, error.SqliteErrorCode);
+        Assert.That(error!.SqliteErrorCode, Is.EqualTo(19));
     }
 
-    [Fact]
+    [Test]
     public void IndependentConnections_ReadCommittedData()
     {
         var other = new TournamentRepository(new Db(DatabasePath));
         using (var transaction = Repo.BeginTransaction())
         {
             Repo.AddPlayer("До фиксации");
-            Assert.Empty(other.GetAllPlayers());
+            Assert.That(other.GetAllPlayers(), Is.Empty);
             transaction.Commit();
         }
-        Assert.Equal("До фиксации", Assert.Single(other.GetAllPlayers()).Name);
+        Assert.That((other.GetAllPlayers()).Single().Name, Is.EqualTo("До фиксации"));
     }
 }
