@@ -1,0 +1,31 @@
+name: Lab 7 desktop testing
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'src/**'
+      - 'tests/Lab7.*/**'
+      - 'tests/TournamentApp.Tests/**'
+      - 'tests/lab7.coverage.runsettings'
+      - 'scripts/lab7/**'
+      - '.github/workflows/lab7-testing.yml'
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  functional-and-load:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Run unit, integration, BDD and load tests
+        shell: pwsh
+        run: ./scripts/lab7/Run.ps1 -SkipGui
+      - name: Upload results even when defects are reproduced
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lab7-results
+          path: artifacts/lab7/latest/

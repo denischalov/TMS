@@ -1,0 +1,2362 @@
+{
+  "generatedAtUtc": "2026-12-18T08:28:45.8528740+00:00",
+  "suites": [
+    {
+      "name": "functional",
+      "total": 150,
+      "passed": 137,
+      "failed": 13,
+      "skipped": 0,
+      "started": "2026-12-18T11:14:25.7620863+03:00",
+      "finished": "2026-12-18T11:14:29.7805789+03:00",
+      "source": "functional\\functional.trx"
+    },
+    {
+      "name": "unit",
+      "total": 73,
+      "passed": 73,
+      "failed": 0,
+      "skipped": 0,
+      "started": "2026-12-18T11:14:30.4475351+03:00",
+      "finished": "2026-12-18T11:14:32.1485545+03:00",
+      "source": "unit\\unit.trx"
+    },
+    {
+      "name": "gui",
+      "total": 13,
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "started": "2026-12-18T11:14:34.0196490+03:00",
+      "finished": "2026-12-18T11:15:13.0203551+03:00",
+      "source": "gui\\gui.trx"
+    }
+  ],
+  "coverage": [
+    {
+      "suite": "functional",
+      "linesCovered": 1136,
+      "linesValid": 1580,
+      "branchesCovered": 407,
+      "branchesValid": 785,
+      "files": [
+        {
+          "file": "App.xaml.cs",
+          "linesCovered": 0,
+          "linesValid": 5,
+          "branchesCovered": 0,
+          "branchesValid": 0
+        },
+        {
+          "file": "Converters/BoolToVisibilityConverter.cs",
+          "linesCovered": 0,
+          "linesValid": 2,
+          "branchesCovered": 0,
+          "branchesValid": 6
+        },
+        {
+          "file": "Converters/ListToStringConverter.cs",
+          "linesCovered": 0,
+          "linesValid": 8,
+          "branchesCovered": 0,
+          "branchesValid": 8
+        },
+        {
+          "file": "Core/BracketGenerator.cs",
+          "linesCovered": 199,
+          "linesValid": 202,
+          "branchesCovered": 159,
+          "branchesValid": 186
+        },
+        {
+          "file": "Core/Constants.cs",
+          "linesCovered": 23,
+          "linesValid": 23,
+          "branchesCovered": 15,
+          "branchesValid": 15
+        },
+        {
+          "file": "Core/MatchResultService.cs",
+          "linesCovered": 60,
+          "linesValid": 63,
+          "branchesCovered": 27,
+          "branchesValid": 34
+        },
+        {
+          "file": "Core/Models.cs",
+          "linesCovered": 47,
+          "linesValid": 47,
+          "branchesCovered": 2,
+          "branchesValid": 2
+        },
+        {
+          "file": "Core/RatingCalculator.cs",
+          "linesCovered": 45,
+          "linesValid": 47,
+          "branchesCovered": 28,
+          "branchesValid": 34
+        },
+        {
+          "file": "Core/TournamentBoardRenderer.cs",
+          "linesCovered": 0,
+          "linesValid": 169,
+          "branchesCovered": 0,
+          "branchesValid": 164
+        },
+        {
+          "file": "Core/Validator.cs",
+          "linesCovered": 38,
+          "linesValid": 38,
+          "branchesCovered": 39,
+          "branchesValid": 40
+        },
+        {
+          "file": "Data/Db.cs",
+          "linesCovered": 88,
+          "linesValid": 89,
+          "branchesCovered": 1,
+          "branchesValid": 2
+        },
+        {
+          "file": "Data/TournamentRepository.cs",
+          "linesCovered": 463,
+          "linesValid": 473,
+          "branchesCovered": 74,
+          "branchesValid": 82
+        },
+        {
+          "file": "MainWindow.xaml",
+          "linesCovered": 0,
+          "linesValid": 3,
+          "branchesCovered": 0,
+          "branchesValid": 10
+        },
+        {
+          "file": "MainWindow.xaml.cs",
+          "linesCovered": 0,
+          "linesValid": 30,
+          "branchesCovered": 0,
+          "branchesValid": 22
+        },
+        {
+          "file": "ViewModels/MainViewModel.cs",
+          "linesCovered": 144,
+          "linesValid": 349,
+          "branchesCovered": 56,
+          "branchesValid": 162
+        },
+        {
+          "file": "ViewModels/ViewModelBase.cs",
+          "linesCovered": 29,
+          "linesValid": 32,
+          "branchesCovered": 5,
+          "branchesValid": 8
+        }
+      ],
+      "source": "functional\\a9752fd1-2969-4e5d-bcfd-0386f139cc2a\\coverage.cobertura.xml"
+    },
+    {
+      "suite": "unit",
+      "linesCovered": 88,
+      "linesValid": 1580,
+      "branchesCovered": 62,
+      "branchesValid": 785,
+      "files": [
+        {
+          "file": "App.xaml.cs",
+          "linesCovered": 0,
+          "linesValid": 5,
+          "branchesCovered": 0,
+          "branchesValid": 0
+        },
+        {
+          "file": "Converters/BoolToVisibilityConverter.cs",
+          "linesCovered": 0,
+          "linesValid": 2,
+          "branchesCovered": 0,
+          "branchesValid": 6
+        },
+        {
+          "file": "Converters/ListToStringConverter.cs",
+          "linesCovered": 0,
+          "linesValid": 8,
+          "branchesCovered": 0,
+          "branchesValid": 8
+        },
+        {
+          "file": "Core/BracketGenerator.cs",
+          "linesCovered": 11,
+          "linesValid": 202,
+          "branchesCovered": 4,
+          "branchesValid": 186
+        },
+        {
+          "file": "Core/Constants.cs",
+          "linesCovered": 23,
+          "linesValid": 23,
+          "branchesCovered": 15,
+          "branchesValid": 15
+        },
+        {
+          "file": "Core/MatchResultService.cs",
+          "linesCovered": 0,
+          "linesValid": 63,
+          "branchesCovered": 0,
+          "branchesValid": 34
+        },
+        {
+          "file": "Core/Models.cs",
+          "linesCovered": 10,
+          "linesValid": 47,
+          "branchesCovered": 2,
+          "branchesValid": 2
+        },
+        {
+          "file": "Core/RatingCalculator.cs",
+          "linesCovered": 0,
+          "linesValid": 47,
+          "branchesCovered": 0,
+          "branchesValid": 34
+        },
+        {
+          "file": "Core/TournamentBoardRenderer.cs",
+          "linesCovered": 0,
+          "linesValid": 169,
+          "branchesCovered": 0,
+          "branchesValid": 164
+        },
+        {
+          "file": "Core/Validator.cs",
+          "linesCovered": 38,
+          "linesValid": 38,
+          "branchesCovered": 39,
+          "branchesValid": 40
+        },
+        {
+          "file": "Data/Db.cs",
+          "linesCovered": 0,
+          "linesValid": 89,
+          "branchesCovered": 0,
+          "branchesValid": 2
+        },
+        {
+          "file": "Data/TournamentRepository.cs",
+          "linesCovered": 0,
+          "linesValid": 473,
+          "branchesCovered": 0,
+          "branchesValid": 82
+        },
+        {
+          "file": "MainWindow.xaml",
+          "linesCovered": 0,
+          "linesValid": 3,
+          "branchesCovered": 0,
+          "branchesValid": 10
+        },
+        {
+          "file": "MainWindow.xaml.cs",
+          "linesCovered": 0,
+          "linesValid": 30,
+          "branchesCovered": 0,
+          "branchesValid": 22
+        },
+        {
+          "file": "ViewModels/MainViewModel.cs",
+          "linesCovered": 0,
+          "linesValid": 349,
+          "branchesCovered": 0,
+          "branchesValid": 162
+        },
+        {
+          "file": "ViewModels/ViewModelBase.cs",
+          "linesCovered": 6,
+          "linesValid": 32,
+          "branchesCovered": 2,
+          "branchesValid": 8
+        }
+      ],
+      "source": "unit\\artem_DESKTOP-7VA244L_2026-12-18_11_14_31\\In\\DESKTOP-7VA244L\\coverage.cobertura.xml"
+    }
+  ],
+  "load": {
+    "runId": "f02443c7e5614d83b4241cf067258397",
+    "executedAtUtc": "2026-12-18T11:16:52.1604541+03:00",
+    "environment": {
+      "os": "Microsoft Windows NT 10.0.26300.0",
+      "framework": ".NET 10.0.14",
+      "cpuCount": 20,
+      "machine": "DESKTOP-7VA244L"
+    },
+    "dataset": {
+      "initialPlayers": 1000,
+      "finalPlayers": 1200,
+      "participants": 32,
+      "matches": 496,
+      "warmupReads": 10
+    },
+    "integrityCheck": "ok",
+    "profiles": [
+      {
+        "Name": "read-1",
+        "Workers": 1,
+        "OperationsPerWorker": 150,
+        "RequestedDurationSeconds": 0,
+        "Total": 150,
+        "Errors": 0,
+        "DurationSeconds": 0.1351607,
+        "MeanMs": 0.8898673333333337,
+        "P50Ms": 0.8596,
+        "P95Ms": 0.9507,
+        "P99Ms": 1.5996,
+        "MaxMs": 2.4312,
+        "ThroughputPerSecond": 1109.7900499183565,
+        "LimitP95Ms": 1000,
+        "Passed": true
+      },
+      {
+        "Name": "read-4",
+        "Workers": 4,
+        "OperationsPerWorker": 150,
+        "RequestedDurationSeconds": 0,
+        "Total": 600,
+        "Errors": 0,
+        "DurationSeconds": 0.2093116,
+        "MeanMs": 1.3394686666666655,
+        "P50Ms": 1.244,
+        "P95Ms": 1.8179,
+        "P99Ms": 2.2658,
+        "MaxMs": 7.2215,
+        "ThroughputPerSecond": 2866.5396471098593,
+        "LimitP95Ms": 1000,
+        "Passed": true
+      },
+      {
+        "Name": "read-8",
+        "Workers": 8,
+        "OperationsPerWorker": 150,
+        "RequestedDurationSeconds": 0,
+        "Total": 1200,
+        "Errors": 0,
+        "DurationSeconds": 0.2717079,
+        "MeanMs": 1.7582095833333327,
+        "P50Ms": 1.631,
+        "P95Ms": 2.4611,
+        "P99Ms": 3.1847,
+        "MaxMs": 3.8686,
+        "ThroughputPerSecond": 4416.507580383198,
+        "LimitP95Ms": 1000,
+        "Passed": true
+      },
+      {
+        "Name": "write-4",
+        "Workers": 4,
+        "OperationsPerWorker": 50,
+        "RequestedDurationSeconds": 0,
+        "Total": 200,
+        "Errors": 0,
+        "DurationSeconds": 0.355622,
+        "MeanMs": 3.3578854999999987,
+        "P50Ms": 1.0272,
+        "P95Ms": 1.2756,
+        "P99Ms": 3.3122,
+        "MaxMs": 313.3977,
+        "ThroughputPerSecond": 562.3949024526041,
+        "LimitP95Ms": 3000,
+        "Passed": true
+      },
+      {
+        "Name": "result-save-clear",
+        "Workers": 1,
+        "OperationsPerWorker": 40,
+        "RequestedDurationSeconds": 0,
+        "Total": 40,
+        "Errors": 0,
+        "DurationSeconds": 0.4656122,
+        "MeanMs": 11.638315,
+        "P50Ms": 10.7892,
+        "P95Ms": 13.5064,
+        "P99Ms": 58.4516,
+        "MaxMs": 58.4516,
+        "ThroughputPerSecond": 85.90840188465853,
+        "LimitP95Ms": 3000,
+        "Passed": true
+      },
+      {
+        "Name": "steady-read-8",
+        "Workers": 8,
+        "OperationsPerWorker": 0,
+        "RequestedDurationSeconds": 10,
+        "Total": 97705,
+        "Errors": 0,
+        "DurationSeconds": 10.0012952,
+        "MeanMs": 0.8184934599048065,
+        "P50Ms": 0.6648,
+        "P95Ms": 1.3498,
+        "P99Ms": 1.6609,
+        "MaxMs": 14.084,
+        "ThroughputPerSecond": 9769.234688723118,
+        "LimitP95Ms": 1000,
+        "Passed": true
+      },
+      {
+        "Name": "mixed-5",
+        "Workers": 5,
+        "OperationsPerWorker": 0,
+        "RequestedDurationSeconds": 10,
+        "Total": 62266,
+        "Errors": 0,
+        "DurationSeconds": 10.0047314,
+        "MeanMs": 0.802820574631431,
+        "P50Ms": 0.6024,
+        "P95Ms": 1.0255,
+        "P99Ms": 9.255,
+        "MaxMs": 64.6842,
+        "ThroughputPerSecond": 6223.655339712568,
+        "LimitP95Ms": 3000,
+        "Passed": true
+      },
+      {
+        "Name": "rebuild-16",
+        "Workers": 1,
+        "OperationsPerWorker": 5,
+        "RequestedDurationSeconds": 0,
+        "Total": 5,
+        "Errors": 0,
+        "DurationSeconds": 0.0332361,
+        "MeanMs": 6.641719999999999,
+        "P50Ms": 7.5596,
+        "P95Ms": 7.9135,
+        "P99Ms": 7.9135,
+        "MaxMs": 7.9135,
+        "ThroughputPerSecond": 150.43883006730636,
+        "LimitP95Ms": 10000,
+        "Passed": true
+      },
+      {
+        "Name": "rebuild-32",
+        "Workers": 1,
+        "OperationsPerWorker": 5,
+        "RequestedDurationSeconds": 0,
+        "Total": 5,
+        "Errors": 0,
+        "DurationSeconds": 0.1763078,
+        "MeanMs": 35.2556,
+        "P50Ms": 41.3927,
+        "P95Ms": 43.5701,
+        "P99Ms": 43.5701,
+        "MaxMs": 43.5701,
+        "ThroughputPerSecond": 28.35949402125147,
+        "LimitP95Ms": 10000,
+        "Passed": true
+      },
+      {
+        "Name": "rebuild-64",
+        "Workers": 1,
+        "OperationsPerWorker": 5,
+        "RequestedDurationSeconds": 0,
+        "Total": 5,
+        "Errors": 0,
+        "DurationSeconds": 1.4993721,
+        "MeanMs": 299.86728,
+        "P50Ms": 364.3845,
+        "P95Ms": 373.3679,
+        "P99Ms": 373.3679,
+        "MaxMs": 373.3679,
+        "ThroughputPerSecond": 3.334729250997801,
+        "LimitP95Ms": 10000,
+        "Passed": true
+      }
+    ],
+    "passed": true
+  },
+  "tests": [
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.ValidatorTests.RequiredName_AcceptsBoundaryLengthsAndTrims(length: 100)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000106",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Integration",
+      "name": "TournamentApp.Tests.Integration.BracketTests.SingleElimination_CompletesWithNMinusOneRealMatches_ByeDoesNotChangeRatings(count: 3)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0286662",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.ValidatorTests.Score_NormalizesSupportedInput(value: \"3:1\", expected: \"3:1\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000607",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "BDD",
+      "name": "Double elimination reaches the final with an incomplete bracket(count: \"2\", __pickleIndex: \"14\", exampleTags: [])",
+      "outcome": "Failed",
+      "duration": "00:00:00.0387436",
+      "error": "Assert.Equal() Failure: Values differ\r\nExpected: Finished\r\nActual:   Bye"
+    },
+    {
+      "suite": "functional",
+      "category": "Integration",
+      "name": "TournamentApp.Tests.Integration.BracketTests.Rebuild_RemovesOldResultsAndResetsTournamentState(format: DoubleElimination)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0255521",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "BDD",
+      "name": "Every pair plays exactly once in round robin(count: \"5\", matches: \"10\", __pickleIndex: \"5\", exampleTags: [])",
+      "outcome": "Passed",
+      "duration": "00:00:00.0443739",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "Lab7.Tests.Unit.DomainTests.BracketLabel_UsesRoundNumber(kind: Losers, round: 3, expected: \"Сетка проигравших, этап 3\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000093",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "BDD",
+      "name": "Every pair plays exactly once in round robin(count: \"2\", matches: \"1\", __pickleIndex: \"3\", exampleTags: [])",
+      "outcome": "Passed",
+      "duration": "00:00:00.0229452",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Integration",
+      "name": "Lab7.Tests.Integration.LatestVersionTests.DoubleElimination_IrregularPoolsReachFinishedFinal(count: 5)",
+      "outcome": "Failed",
+      "duration": "00:00:00.0288216",
+      "error": "Assert.Equal() Failure: Values differ\r\nExpected: Finished\r\nActual:   Pending"
+    },
+    {
+      "suite": "functional",
+      "category": "Integration",
+      "name": "TournamentApp.Tests.Integration.ResultTests.ReopenDatabase_PreservesTournamentAndResults",
+      "outcome": "Passed",
+      "duration": "00:00:00.0230701",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.ValidatorTests.Score_NormalizesSupportedInput(value: null, expected: \"\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000050",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "BDD",
+      "name": "Double elimination reaches the final with an incomplete bracket(count: \"5\", __pickleIndex: \"16\", exampleTags: [])",
+      "outcome": "Failed",
+      "duration": "00:00:00.0356473",
+      "error": "Assert.Equal() Failure: Values differ\r\nExpected: Finished\r\nActual:   Pending"
+    },
+    {
+      "suite": "functional",
+      "category": "BDD",
+      "name": "The same player cannot be added twice",
+      "outcome": "Passed",
+      "duration": "00:00:00.0319453",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "Lab7.Tests.Unit.DomainTests.MatchLabel_CoversEveryState(state: 99, expected: \"99\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000152",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Integration",
+      "name": "TournamentApp.Tests.Integration.ResultTests.InvalidResult_DoesNotChangeSavedData",
+      "outcome": "Passed",
+      "duration": "00:00:00.0262610",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.ValidatorTests.Score_NormalizesSupportedInput(value: \"3.1\", expected: \"3:1\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0001103",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Integration",
+      "name": "Lab7.Tests.Integration.LatestVersionTests.DoubleElimination_IrregularPoolsReachFinishedFinal(count: 2)",
+      "outcome": "Failed",
+      "duration": "00:00:00.0232724",
+      "error": "Assert.Equal() Failure: Values differ\r\nExpected: Finished\r\nActual:   Bye"
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.SelectionTests.TeamRating_IsAverageOfCurrentRatings(first: 1000, second: 1025, expected: 1012,5)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0001641",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.ValidatorTests.DuplicateNames_AreCaseInsensitive(original: \"Alice\", duplicate: \"ALICE\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0004967",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Integration",
+      "name": "Lab7.Tests.Integration.RepositoryTests.IndependentConnections_ReadCommittedData",
+      "outcome": "Passed",
+      "duration": "00:00:00.0271467",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "Lab7.Tests.Unit.DomainTests.Score_RejectsFractionOverflowAndText(value: \"2:2147483648\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000179",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Integration",
+      "name": "TournamentApp.Tests.Integration.BracketTests.SingleElimination_CompletesWithNMinusOneRealMatches_ByeDoesNotChangeRatings(count: 8)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0330252",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "KnownDefect",
+      "name": "TournamentApp.Tests.KnownDefectsTests.BUG002_DoubleElimination_TwoPlayers_LoserMustReachFinal",
+      "outcome": "Failed",
+      "duration": "00:00:00.0230718",
+      "error": "Assert.Equal() Failure: Values differ\r\nExpected: Scheduled\r\nActual:   Bye"
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.ValidatorTests.DeletionGuard_ExhaustiveBooleanDomain(used: True)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0002814",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.ValidatorTests.MatchResult_AcceptsDistinctParticipants",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000573",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.ValidatorTests.Score_RejectsInvalidInput(value: \"1:2:3\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000982",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "BDD",
+      "name": "Clearing a result restores ratings(format: \"DoubleElimination\", __pickleIndex: \"10\", exampleTags: [])",
+      "outcome": "Passed",
+      "duration": "00:00:00.0310045",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.ValidatorTests.RequiredName_AcceptsBoundaryLengthsAndTrims(length: 1)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0001078",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.SelectionTests.TeamRating_IsAverageOfCurrentRatings(first: 0, second: 1, expected: 0,5)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0002177",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "Lab7.Tests.Unit.DomainTests.FormatLabel_PreservesMeaning(format: 99, expected: \"99\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000149",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "BDD",
+      "name": "Creating a tournament with a supported format(format: \"RoundRobin\", __pickleIndex: \"2\", exampleTags: [])",
+      "outcome": "Passed",
+      "duration": "00:00:00.0275985",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Integration",
+      "name": "TournamentApp.Tests.Integration.BracketTests.RoundRobin_EveryUnorderedPairOccursExactlyOnce(count: 5)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0206060",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "Lab7.Tests.Unit.DomainTests.Names_PreserveLiteralUnicodeAndPunctuation(value: \"<script>test</script>\", expected: \"<script>test</script>\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000106",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Integration",
+      "name": "Lab7.Tests.Integration.RepositoryTests.PlayerName_IsStoredAsLiteralSqlParameter(name: \"O'Brien\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0199283",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Integration",
+      "name": "TournamentApp.Tests.Integration.BracketTests.RoundRobin_EveryUnorderedPairOccursExactlyOnce(count: 8)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0231832",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Integration",
+      "name": "Lab7.Tests.Integration.LatestVersionTests.DoubleElimination_IrregularPoolsReachFinishedFinal(count: 3)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0249505",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.ValidatorTests.Score_NormalizesSupportedInput(value: \" \", expected: \"\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000054",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "Lab7.Tests.Unit.DomainTests.BracketLabel_UsesRoundNumber(kind: Final, round: 1, expected: \"Финал\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000163",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.ValidatorTests.Score_RejectsInvalidInput(value: \"2147483648:0\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000157",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Integration",
+      "name": "Lab7.Tests.Integration.LatestVersionTests.SelectingAnotherMatch_ClearsUnsavedScore",
+      "outcome": "Passed",
+      "duration": "00:00:00.0337086",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "BDD",
+      "name": "Results survive reopening the database",
+      "outcome": "Passed",
+      "duration": "00:00:00.0311083",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Integration",
+      "name": "TournamentApp.Tests.Integration.ResultTests.TeamResult_UpdatesEveryMemberAndCanBeUndone",
+      "outcome": "Passed",
+      "duration": "00:00:00.0414396",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Integration",
+      "name": "Lab7.Tests.Integration.LatestVersionTests.FinishedTournament_ViewModelDisplaysStandings(format: SingleElimination)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0238279",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "KnownDefect",
+      "name": "TournamentApp.Tests.KnownDefectsTests.BUG003_CorrectingSemifinal_MustInvalidateDependentFinal",
+      "outcome": "Failed",
+      "duration": "00:00:00.0286884",
+      "error": "Assert.NotEqual() Failure: Values are equal\r\nExpected: Not Finished\r\nActual:       Finished"
+    },
+    {
+      "suite": "functional",
+      "category": "Integration",
+      "name": "TournamentApp.Tests.Integration.BracketTests.SingleElimination_CompletesWithNMinusOneRealMatches_ByeDoesNotChangeRatings(count: 5)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0341608",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "Lab7.Tests.Unit.DomainTests.BracketLabel_UsesRoundNumber(kind: 99, round: 4, expected: \"Этап 4\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0001323",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "BDD",
+      "name": "Creating a tournament with a supported format(format: \"DoubleElimination\", __pickleIndex: \"1\", exampleTags: [])",
+      "outcome": "Passed",
+      "duration": "00:00:00.0295476",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "BDD",
+      "name": "Every pair plays exactly once in round robin(count: \"8\", matches: \"28\", __pickleIndex: \"7\", exampleTags: [])",
+      "outcome": "Passed",
+      "duration": "00:00:00.0262742",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.SelectionTests.Bye_RespectsRequestedCountAndNeverRepeats(count: 0, expected: 0)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000086",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Integration",
+      "name": "Lab7.Tests.Integration.RepositoryTests.DuplicatePlayer_DoesNotLeavePartialTransaction",
+      "outcome": "Passed",
+      "duration": "00:00:00.0239843",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "KnownDefect",
+      "name": "TournamentApp.Tests.KnownDefectsTests.BUG001_ScoreWithExtraSeparators_ShouldBeRejected(score: \"3:1:\")",
+      "outcome": "Failed",
+      "duration": "00:00:00.0216572",
+      "error": "Assert.Throws() Failure: No exception was thrown\r\nExpected: typeof(TournamentApp.Core.ValidationException)"
+    },
+    {
+      "suite": "functional",
+      "category": "Integration",
+      "name": "TournamentApp.Tests.Integration.BracketTests.Rebuild_RemovesOldResultsAndResetsTournamentState(format: SingleElimination)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0279213",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Integration",
+      "name": "Lab7.Tests.Integration.RepositoryTests.PlayerName_IsStoredAsLiteralSqlParameter(name: \"Иван; DROP TABLE players; --\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0246774",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.ValidatorTests.MatchResult_RejectsMissingOrIdenticalParticipants(winner: 1, loser: -1)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000183",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "Lab7.Tests.Unit.DomainTests.MatchLabel_CoversEveryState(state: Bye, expected: \"Bye (свободный проход)\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000561",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.ValidatorTests.Score_NormalizesSupportedInput(value: \"2147483647:0\", expected: \"2147483647:0\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000056",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Integration",
+      "name": "Lab7.Tests.Integration.LatestVersionTests.ClearFirstResult_ReturnsUnplayedTournamentState(format: DoubleElimination)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0257046",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Integration",
+      "name": "Lab7.Tests.Integration.LatestVersionTests.NewTournament_ViewModelDisablesMatchCommands",
+      "outcome": "Passed",
+      "duration": "00:00:00.0265331",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Integration",
+      "name": "Lab7.Tests.Integration.LatestVersionTests.ClearFirstResult_ReturnsUnplayedTournamentState(format: RoundRobin)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0250419",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Integration",
+      "name": "Lab7.Tests.Integration.RepositoryTests.ForeignKey_RejectsParticipantWithoutTournament",
+      "outcome": "Passed",
+      "duration": "00:00:00.0224413",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.SelectionTests.TeamRating_EmptyRosterIsZero_AndRoundsToTwoDecimals",
+      "outcome": "Passed",
+      "duration": "00:00:00.0001092",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.ValidatorTests.MatchResult_RejectsMissingOrIdenticalParticipants(winner: 0, loser: 2)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0001234",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "Lab7.Tests.Unit.DomainTests.FormatLabel_PreservesMeaning(format: DoubleElimination, expected: \"Double elimination\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000069",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Integration",
+      "name": "Lab7.Tests.Integration.LatestVersionTests.FinishedTournament_ViewModelDisplaysStandings(format: RoundRobin)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0342690",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.ValidatorTests.RequiredNames_RejectMissingInput(value: \"\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000251",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.ValidatorTests.Score_NormalizesSupportedInput(value: \" 03 : 01 \", expected: \"3:1\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000069",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "Lab7.Tests.Unit.DomainTests.MatchLabel_CoversEveryState(state: Finished, expected: \"Завершён\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000113",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.SelectionTests.Bye_RespectsRequestedCountAndNeverRepeats(count: 3, expected: 3)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0001739",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "Lab7.Tests.Unit.DomainTests.MatchLabel_CoversEveryState(state: Scheduled, expected: \"Запланирован\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000092",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "KnownDefect",
+      "name": "TournamentApp.Tests.KnownDefectsTests.BUG001_ScoreWithExtraSeparators_ShouldBeRejected(score: \"3::1\")",
+      "outcome": "Failed",
+      "duration": "00:00:00.0201590",
+      "error": "Assert.Throws() Failure: No exception was thrown\r\nExpected: typeof(TournamentApp.Core.ValidationException)"
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.ValidatorTests.RequiredNames_RejectMissingInput(value: \" \\t\\r\\n \")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0003085",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Integration",
+      "name": "Lab7.Tests.Integration.LatestVersionTests.DoubleElimination_IrregularPoolsReachFinishedFinal(count: 7)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0422140",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "BDD",
+      "name": "A free pass does not award rating or points",
+      "outcome": "Passed",
+      "duration": "00:00:00.0316248",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Integration",
+      "name": "Lab7.Tests.Integration.RepositoryTests.DeleteTeam_DeletesMembershipAndKeepsPlayers",
+      "outcome": "Passed",
+      "duration": "00:00:00.0277059",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.ValidatorTests.MatchResult_RejectsMissingOrIdenticalParticipants(winner: -1, loser: 2)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000090",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "Lab7.Tests.Unit.DomainTests.MatchLabel_CoversEveryState(state: Pending, expected: \"Не сформирован\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0001314",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.ValidatorTests.RequiredName_AcceptsBoundaryLengthsAndTrims(length: 99)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000772",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.SelectionTests.Bye_RespectsRequestedCountAndNeverRepeats(count: 4, expected: 3)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0009081",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.SelectionTests.Bye_RespectsRequestedCountAndNeverRepeats(count: 1, expected: 1)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000177",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "BDD",
+      "name": "Every pair plays exactly once in round robin(count: \"3\", matches: \"3\", __pickleIndex: \"4\", exampleTags: [])",
+      "outcome": "Passed",
+      "duration": "00:00:00.0300863",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "Lab7.Tests.Unit.DomainTests.RelayCommand_ExposesCanExecutePredicate(allowed: False)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0001477",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Integration",
+      "name": "TournamentApp.Tests.Integration.BracketTests.RoundRobin_EveryUnorderedPairOccursExactlyOnce(count: 4)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0240951",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Integration",
+      "name": "TournamentApp.Tests.Integration.ResultTests.Participant_RejectsWrongTypeAndDuplicates",
+      "outcome": "Passed",
+      "duration": "00:00:00.0227169",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "KnownDefect",
+      "name": "TournamentApp.Tests.KnownDefectsTests.BUG001_ScoreWithExtraSeparators_ShouldBeRejected(score: \"1:-2\")",
+      "outcome": "Failed",
+      "duration": "00:00:00.0214312",
+      "error": "Assert.Throws() Failure: No exception was thrown\r\nExpected: typeof(TournamentApp.Core.ValidationException)"
+    },
+    {
+      "suite": "functional",
+      "category": "Integration",
+      "name": "Lab7.Tests.Integration.LatestVersionTests.FinishedTournament_ViewModelDisplaysStandings(format: DoubleElimination)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0355339",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.ValidatorTests.MatchResult_RejectsMissingOrIdenticalParticipants(winner: null, loser: 2)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0001537",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.SelectionTests.Bye_EmptyPool_ReturnsEmpty",
+      "outcome": "Passed",
+      "duration": "00:00:00.0001864",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "BDD",
+      "name": "A failed transaction leaves no player behind",
+      "outcome": "Passed",
+      "duration": "00:00:00.0283614",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Integration",
+      "name": "Lab7.Tests.Integration.RepositoryTests.TeamMembership_UpdatesAndRecalculatesAverage",
+      "outcome": "Passed",
+      "duration": "00:00:00.0301942",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Integration",
+      "name": "TournamentApp.Tests.Integration.BracketTests.DoubleElimination_PowerOfTwoPool_ReachesAndCompletesFinal(count: 8)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0408885",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Integration",
+      "name": "TournamentApp.Tests.Integration.BracketTests.Rebuild_RemovesOldResultsAndResetsTournamentState(format: RoundRobin)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0248399",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Integration",
+      "name": "Lab7.Tests.Integration.RepositoryTests.DeleteTournament_CascadesOnlyItsOwnData",
+      "outcome": "Passed",
+      "duration": "00:00:00.0265393",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Integration",
+      "name": "TournamentApp.Tests.Integration.BracketTests.RoundRobin_EveryUnorderedPairOccursExactlyOnce(count: 3)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0304401",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "Lab7.Tests.Unit.DomainTests.Score_AcceptsIntegerBoundaries(value: \"000:001\", expected: \"0:1\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0001089",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.ValidatorTests.RequiredName_RejectsTooLongInput(length: 101)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0001263",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "KnownDefect",
+      "name": "TournamentApp.Tests.KnownDefectsTests.BUG001_ScoreWithExtraSeparators_ShouldBeRejected(score: \"-1:2\")",
+      "outcome": "Failed",
+      "duration": "00:00:00.0225818",
+      "error": "Assert.Throws() Failure: No exception was thrown\r\nExpected: typeof(TournamentApp.Core.ValidationException)"
+    },
+    {
+      "suite": "functional",
+      "category": "Integration",
+      "name": "Lab7.Tests.Integration.LatestVersionTests.StabilizeByes_IsIdempotentAndDoesNotChangeRatings(format: RoundRobin)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0213396",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "Lab7.Tests.Unit.DomainTests.Names_PreserveLiteralUnicodeAndPunctuation(value: \"Игрок №1\", expected: \"Игрок №1\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0001103",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Integration",
+      "name": "TournamentApp.Tests.Integration.BracketTests.SingleElimination_CompletesWithNMinusOneRealMatches_ByeDoesNotChangeRatings(count: 2)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0225908",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "Lab7.Tests.Unit.DomainTests.ParticipantLabel_DistinguishesPlayersAndTeams(type: Team, expected: \"Команда\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000585",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "BDD",
+      "name": "A win changes ratings and tournament points",
+      "outcome": "Passed",
+      "duration": "00:00:00.0289159",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "KnownDefect",
+      "name": "TournamentApp.Tests.KnownDefectsTests.BUG001_ScoreWithExtraSeparators_ShouldBeRejected(score: \":3:1\")",
+      "outcome": "Failed",
+      "duration": "00:00:00.0325330",
+      "error": "Assert.Throws() Failure: No exception was thrown\r\nExpected: typeof(TournamentApp.Core.ValidationException)"
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.ValidatorTests.Score_NormalizesSupportedInput(value: \"3-1\", expected: \"3:1\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000111",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Integration",
+      "name": "Lab7.Tests.Integration.RepositoryTests.Database_EnablesForeignKeysAndWal",
+      "outcome": "Passed",
+      "duration": "00:00:00.0203800",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "BDD",
+      "name": "Creating a tournament with a supported format(format: \"SingleElimination\", __pickleIndex: \"0\", exampleTags: [])",
+      "outcome": "Passed",
+      "duration": "00:00:00.0264717",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Integration",
+      "name": "TournamentApp.Tests.Integration.BracketTests.SingleElimination_CompletesWithNMinusOneRealMatches_ByeDoesNotChangeRatings(count: 4)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0288503",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.ValidatorTests.MatchResult_RejectsMissingOrIdenticalParticipants(winner: 1, loser: null)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000120",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "Lab7.Tests.Unit.DomainTests.ParticipantLabel_DistinguishesPlayersAndTeams(type: Player, expected: \"Игрок\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0001281",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "BDD",
+      "name": "Clearing a result restores ratings(format: \"RoundRobin\", __pickleIndex: \"11\", exampleTags: [])",
+      "outcome": "Passed",
+      "duration": "00:00:00.1261944",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Integration",
+      "name": "Lab7.Tests.Integration.RepositoryTests.NestedTransaction_IsRejectedAndOuterTransactionRollsBack",
+      "outcome": "Passed",
+      "duration": "00:00:00.0179764",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Integration",
+      "name": "TournamentApp.Tests.Integration.BracketTests.DoubleElimination_PowerOfTwoPool_ReachesAndCompletesFinal(count: 4)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0290804",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "Lab7.Tests.Unit.DomainTests.FormatLabel_PreservesMeaning(format: RoundRobin, expected: \"Round robin\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000612",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "Lab7.Tests.Unit.DomainTests.Score_RejectsFractionOverflowAndText(value: \"1.5:2\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000790",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Integration",
+      "name": "Lab7.Tests.Integration.LatestVersionTests.DoubleElimination_IrregularPoolsReachFinishedFinal(count: 9)",
+      "outcome": "Failed",
+      "duration": "00:00:00.0422362",
+      "error": "Assert.Equal() Failure: Values differ\r\nExpected: Finished\r\nActual:   Pending"
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "Lab7.Tests.Unit.DomainTests.BracketLabel_UsesRoundNumber(kind: Winners, round: 2, expected: \"Сетка победителей, этап 2\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0002471",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.ValidatorTests.RequiredNames_RejectMissingInput(value: null)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0002282",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.ValidatorTests.Score_NormalizesSupportedInput(value: \"0:0\", expected: \"0:0\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000068",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "Lab7.Tests.Unit.DomainTests.Score_RejectsFractionOverflowAndText(value: \"1,5:2\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0001502",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "BDD",
+      "name": "Every pair plays exactly once in round robin(count: \"6\", matches: \"15\", __pickleIndex: \"6\", exampleTags: [])",
+      "outcome": "Passed",
+      "duration": "00:00:00.0338665",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.ValidatorTests.Score_RejectsInvalidInput(value: \"abc\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000164",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "Lab7.Tests.Unit.DomainTests.Score_AcceptsIntegerBoundaries(value: \"1:0\", expected: \"1:0\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000073",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.ValidatorTests.RequiredName_RejectsTooLongInput(length: 102)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0001227",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.ValidatorTests.DeletionGuard_ExhaustiveBooleanDomain(used: False)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0002878",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Integration",
+      "name": "TournamentApp.Tests.Integration.BracketTests.RoundRobin_EveryUnorderedPairOccursExactlyOnce(count: 2)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0362007",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Integration",
+      "name": "TournamentApp.Tests.Integration.ResultTests.Transaction_DisposeRollsBack_CommitPersists",
+      "outcome": "Passed",
+      "duration": "00:00:00.0247897",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "Lab7.Tests.Unit.DomainTests.RelayCommand_ExposesCanExecutePredicate(allowed: True)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0015264",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "Lab7.Tests.Unit.DomainTests.RelayCommand_InvokesActionWithOriginalParameter",
+      "outcome": "Passed",
+      "duration": "00:00:00.0002055",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "Lab7.Tests.Unit.DomainTests.Score_AcceptsIntegerBoundaries(value: \"0:1\", expected: \"0:1\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000610",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Integration",
+      "name": "Lab7.Tests.Integration.LatestVersionTests.StabilizeByes_IsIdempotentAndDoesNotChangeRatings(format: SingleElimination)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0346598",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Integration",
+      "name": "Lab7.Tests.Integration.LatestVersionTests.ClearFirstResult_ReturnsUnplayedTournamentState(format: SingleElimination)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0266223",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "Lab7.Tests.Unit.DomainTests.Score_AcceptsIntegerBoundaries(value: \"2147483647:2147483646\", expected: \"2147483647:2147483646\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000117",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "Lab7.Tests.Unit.DomainTests.FormatLabel_PreservesMeaning(format: SingleElimination, expected: \"Single elimination\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0001231",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.SelectionTests.Bye_PrioritizesPointsThenRating_WithoutChangingInput",
+      "outcome": "Passed",
+      "duration": "00:00:00.0003006",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.ValidatorTests.MatchResult_RejectsMissingOrIdenticalParticipants(winner: 1, loser: 1)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000103",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Integration",
+      "name": "TournamentApp.Tests.Integration.ResultTests.RecordCorrectAndClear_RestoresRatingsPointsAndSlots",
+      "outcome": "Passed",
+      "duration": "00:00:00.0294972",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Integration",
+      "name": "TournamentApp.Tests.Integration.BracketTests.RoundRobin_EveryUnorderedPairOccursExactlyOnce(count: 1)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0262287",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "BDD",
+      "name": "Double elimination reaches the final with an incomplete bracket(count: \"3\", __pickleIndex: \"15\", exampleTags: [])",
+      "outcome": "Passed",
+      "duration": "00:00:00.0327101",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Integration",
+      "name": "TournamentApp.Tests.Integration.BracketTests.RoundRobin_EveryUnorderedPairOccursExactlyOnce(count: 0)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0234729",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Integration",
+      "name": "Lab7.Tests.Integration.RepositoryTests.PlayerName_IsStoredAsLiteralSqlParameter(name: \"Игрок № 1\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0488402",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "Lab7.Tests.Unit.DomainTests.Names_PreserveLiteralUnicodeAndPunctuation(value: \"  Кубок ПИН-33  \", expected: \"Кубок ПИН-33\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000083",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.ValidatorTests.Score_RejectsInvalidInput(value: \"3:\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0001206",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.ValidatorTests.DuplicateNames_AreCaseInsensitive(original: \"Артём\", duplicate: \"АРТЁМ\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0001343",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.SelectionTests.TeamRating_IsAverageOfCurrentRatings(first: 1000, second: 1000, expected: 1000)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000129",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Integration",
+      "name": "Lab7.Tests.Integration.LatestVersionTests.DoubleElimination_IrregularPoolsReachFinishedFinal(count: 6)",
+      "outcome": "Failed",
+      "duration": "00:00:00.0429313",
+      "error": "Assert.Equal() Failure: Values differ\r\nExpected: Finished\r\nActual:   Pending"
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.ValidatorTests.MatchResult_RejectsMissingOrIdenticalParticipants(winner: 1, loser: 0)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000092",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "Lab7.Tests.Unit.DomainTests.Score_RejectsFractionOverflowAndText(value: \"1:word\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0001484",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Integration",
+      "name": "Lab7.Tests.Integration.LatestVersionTests.StabilizeByes_IsIdempotentAndDoesNotChangeRatings(format: DoubleElimination)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0252880",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "BDD",
+      "name": "Clearing a result restores ratings(format: \"SingleElimination\", __pickleIndex: \"9\", exampleTags: [])",
+      "outcome": "Passed",
+      "duration": "00:00:00.0343913",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "Lab7.Tests.Unit.DomainTests.Names_PreserveLiteralUnicodeAndPunctuation(value: \"O'Brien\", expected: \"O'Brien\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000954",
+      "error": ""
+    },
+    {
+      "suite": "functional",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.ValidatorTests.Team_RequiresAtLeastOneMember",
+      "outcome": "Passed",
+      "duration": "00:00:00.0002713",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.ValidatorTests.RequiredNames_RejectMissingInput(value: \" \\t\\r\\n \")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0002270",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "Lab7.Tests.Unit.DomainTests.Score_AcceptsIntegerBoundaries(value: \"000:001\", expected: \"0:1\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0001082",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.SelectionTests.Bye_RespectsRequestedCountAndNeverRepeats(count: 1, expected: 1)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000149",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "Lab7.Tests.Unit.DomainTests.BracketLabel_UsesRoundNumber(kind: Losers, round: 3, expected: \"Сетка проигравших, этап 3\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000054",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.SelectionTests.TeamRating_IsAverageOfCurrentRatings(first: 1000, second: 1025, expected: 1012,5)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0001651",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "Lab7.Tests.Unit.DomainTests.Names_PreserveLiteralUnicodeAndPunctuation(value: \"O'Brien\", expected: \"O'Brien\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0002033",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "Lab7.Tests.Unit.DomainTests.Score_RejectsFractionOverflowAndText(value: \"2:2147483648\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000139",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "Lab7.Tests.Unit.DomainTests.Score_AcceptsIntegerBoundaries(value: \"2147483647:2147483646\", expected: \"2147483647:2147483646\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000087",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "Lab7.Tests.Unit.DomainTests.ParticipantLabel_DistinguishesPlayersAndTeams(type: Player, expected: \"Игрок\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0001516",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.ValidatorTests.Team_RequiresAtLeastOneMember",
+      "outcome": "Passed",
+      "duration": "00:00:00.0003303",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "Lab7.Tests.Unit.DomainTests.Names_PreserveLiteralUnicodeAndPunctuation(value: \"<script>test</script>\", expected: \"<script>test</script>\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000094",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "Lab7.Tests.Unit.DomainTests.ParticipantLabel_DistinguishesPlayersAndTeams(type: Team, expected: \"Команда\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000890",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.ValidatorTests.Score_NormalizesSupportedInput(value: null, expected: \"\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000047",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "Lab7.Tests.Unit.DomainTests.MatchLabel_CoversEveryState(state: Finished, expected: \"Завершён\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000075",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.SelectionTests.Bye_PrioritizesPointsThenRating_WithoutChangingInput",
+      "outcome": "Passed",
+      "duration": "00:00:00.0040759",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "Lab7.Tests.Unit.DomainTests.RelayCommand_ExposesCanExecutePredicate(allowed: True)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0027719",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.ValidatorTests.DeletionGuard_ExhaustiveBooleanDomain(used: True)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0003401",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.ValidatorTests.Score_RejectsInvalidInput(value: \"abc\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000093",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.ValidatorTests.Score_NormalizesSupportedInput(value: \"3:1\", expected: \"3:1\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000777",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "Lab7.Tests.Unit.DomainTests.Score_AcceptsIntegerBoundaries(value: \"0:1\", expected: \"0:1\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0001906",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "Lab7.Tests.Unit.DomainTests.MatchLabel_CoversEveryState(state: Pending, expected: \"Не сформирован\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0001223",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "Lab7.Tests.Unit.DomainTests.BracketLabel_UsesRoundNumber(kind: Winners, round: 2, expected: \"Сетка победителей, этап 2\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0002663",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.SelectionTests.Bye_EmptyPool_ReturnsEmpty",
+      "outcome": "Passed",
+      "duration": "00:00:00.0020752",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.ValidatorTests.RequiredName_AcceptsBoundaryLengthsAndTrims(length: 100)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000087",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.ValidatorTests.Score_NormalizesSupportedInput(value: \"3-1\", expected: \"3:1\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000088",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.ValidatorTests.Score_NormalizesSupportedInput(value: \" \", expected: \"\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000119",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.SelectionTests.Bye_RespectsRequestedCountAndNeverRepeats(count: 4, expected: 3)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0048826",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "Lab7.Tests.Unit.DomainTests.BracketLabel_UsesRoundNumber(kind: 99, round: 4, expected: \"Этап 4\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0083477",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "Lab7.Tests.Unit.DomainTests.FormatLabel_PreservesMeaning(format: SingleElimination, expected: \"Single elimination\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0001214",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.ValidatorTests.RequiredName_RejectsTooLongInput(length: 102)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0001167",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "Lab7.Tests.Unit.DomainTests.MatchLabel_CoversEveryState(state: Bye, expected: \"Bye (свободный проход)\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0001091",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.ValidatorTests.MatchResult_RejectsMissingOrIdenticalParticipants(winner: 0, loser: 2)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0002465",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.ValidatorTests.Score_RejectsInvalidInput(value: \"1:2:3\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0001178",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.ValidatorTests.Score_RejectsInvalidInput(value: \"3:\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0001820",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "Lab7.Tests.Unit.DomainTests.RelayCommand_ExposesCanExecutePredicate(allowed: False)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0001354",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "Lab7.Tests.Unit.DomainTests.MatchLabel_CoversEveryState(state: Scheduled, expected: \"Запланирован\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000047",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.SelectionTests.TeamRating_IsAverageOfCurrentRatings(first: 1000, second: 1000, expected: 1000)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000096",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "Lab7.Tests.Unit.DomainTests.BracketLabel_UsesRoundNumber(kind: Final, round: 1, expected: \"Финал\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000108",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.ValidatorTests.MatchResult_AcceptsDistinctParticipants",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000580",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.ValidatorTests.DeletionGuard_ExhaustiveBooleanDomain(used: False)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0004635",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.ValidatorTests.Score_NormalizesSupportedInput(value: \" 03 : 01 \", expected: \"3:1\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000142",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "Lab7.Tests.Unit.DomainTests.FormatLabel_PreservesMeaning(format: 99, expected: \"99\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000128",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "Lab7.Tests.Unit.DomainTests.RelayCommand_InvokesActionWithOriginalParameter",
+      "outcome": "Passed",
+      "duration": "00:00:00.0002450",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "Lab7.Tests.Unit.DomainTests.Names_PreserveLiteralUnicodeAndPunctuation(value: \"  Кубок ПИН-33  \", expected: \"Кубок ПИН-33\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000083",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.ValidatorTests.RequiredNames_RejectMissingInput(value: null)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0001588",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.ValidatorTests.RequiredName_RejectsTooLongInput(length: 101)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0001274",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.ValidatorTests.RequiredNames_RejectMissingInput(value: \"\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000169",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.ValidatorTests.DuplicateNames_AreCaseInsensitive(original: \"Alice\", duplicate: \"ALICE\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0011401",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.SelectionTests.TeamRating_IsAverageOfCurrentRatings(first: 0, second: 1, expected: 0,5)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0021445",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "Lab7.Tests.Unit.DomainTests.Score_AcceptsIntegerBoundaries(value: \"1:0\", expected: \"1:0\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000046",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.ValidatorTests.MatchResult_RejectsMissingOrIdenticalParticipants(winner: 1, loser: null)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000139",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.ValidatorTests.MatchResult_RejectsMissingOrIdenticalParticipants(winner: 1, loser: -1)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000170",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.SelectionTests.Bye_RespectsRequestedCountAndNeverRepeats(count: 3, expected: 3)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0002001",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.ValidatorTests.Score_NormalizesSupportedInput(value: \"2147483647:0\", expected: \"2147483647:0\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000104",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.ValidatorTests.Score_NormalizesSupportedInput(value: \"3.1\", expected: \"3:1\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0001067",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.ValidatorTests.MatchResult_RejectsMissingOrIdenticalParticipants(winner: null, loser: 2)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0001530",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.ValidatorTests.DuplicateNames_AreCaseInsensitive(original: \"Артём\", duplicate: \"АРТЁМ\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0001822",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.ValidatorTests.MatchResult_RejectsMissingOrIdenticalParticipants(winner: 1, loser: 1)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000074",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.ValidatorTests.MatchResult_RejectsMissingOrIdenticalParticipants(winner: 1, loser: 0)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000081",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.ValidatorTests.Score_RejectsInvalidInput(value: \"2147483648:0\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000144",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.ValidatorTests.Score_NormalizesSupportedInput(value: \"0:0\", expected: \"0:0\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000050",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "Lab7.Tests.Unit.DomainTests.MatchLabel_CoversEveryState(state: 99, expected: \"99\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000156",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "Lab7.Tests.Unit.DomainTests.Score_RejectsFractionOverflowAndText(value: \"1:word\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0005496",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "Lab7.Tests.Unit.DomainTests.FormatLabel_PreservesMeaning(format: RoundRobin, expected: \"Round robin\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0001276",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.ValidatorTests.MatchResult_RejectsMissingOrIdenticalParticipants(winner: -1, loser: 2)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000130",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "Lab7.Tests.Unit.DomainTests.Score_RejectsFractionOverflowAndText(value: \"1.5:2\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000717",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.ValidatorTests.RequiredName_AcceptsBoundaryLengthsAndTrims(length: 1)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0001144",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "Lab7.Tests.Unit.DomainTests.Score_RejectsFractionOverflowAndText(value: \"1,5:2\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0001474",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "Lab7.Tests.Unit.DomainTests.Names_PreserveLiteralUnicodeAndPunctuation(value: \"Игрок №1\", expected: \"Игрок №1\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0001364",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.SelectionTests.TeamRating_EmptyRosterIsZero_AndRoundsToTwoDecimals",
+      "outcome": "Passed",
+      "duration": "00:00:00.0001140",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.SelectionTests.Bye_RespectsRequestedCountAndNeverRepeats(count: 0, expected: 0)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000097",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "Lab7.Tests.Unit.DomainTests.FormatLabel_PreservesMeaning(format: DoubleElimination, expected: \"Double elimination\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000052",
+      "error": ""
+    },
+    {
+      "suite": "unit",
+      "category": "Unit",
+      "name": "TournamentApp.Tests.Unit.ValidatorTests.RequiredName_AcceptsBoundaryLengthsAndTrims(length: 99)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000824",
+      "error": ""
+    },
+    {
+      "suite": "gui",
+      "category": "GUI",
+      "name": "Lab7.GuiTests.DesktopTests.GUI05_EmptyTournamentDisplaysValidationDialog",
+      "outcome": "Passed",
+      "duration": "00:00:01.1619652",
+      "error": ""
+    },
+    {
+      "suite": "gui",
+      "category": "GUI",
+      "name": "Lab7.GuiTests.DesktopTests.GUI04_DuplicatePlayerDisplaysValidationDialog",
+      "outcome": "Passed",
+      "duration": "00:00:06.1621792",
+      "error": ""
+    },
+    {
+      "suite": "gui",
+      "category": "GUI",
+      "name": "Lab7.GuiTests.DesktopTests.GUI06_InvalidScoreDoesNotChangeDatabase(a: \"-1\", b: \"2\", error: \"отрицательным\")",
+      "outcome": "Passed",
+      "duration": "00:00:06.5189031",
+      "error": ""
+    },
+    {
+      "suite": "gui",
+      "category": "GUI",
+      "name": "Lab7.GuiTests.DesktopTests.GUI02_CreateTournamentPersistsSelectedFormat(index: 2, expected: RoundRobin)",
+      "outcome": "Passed",
+      "duration": "00:00:01.2189131",
+      "error": ""
+    },
+    {
+      "suite": "gui",
+      "category": "GUI",
+      "name": "Lab7.GuiTests.DesktopTests.GUI02_CreateTournamentPersistsSelectedFormat(index: 0, expected: SingleElimination)",
+      "outcome": "Passed",
+      "duration": "00:00:01.2570018",
+      "error": ""
+    },
+    {
+      "suite": "gui",
+      "category": "GUI",
+      "name": "Lab7.GuiTests.DesktopTests.GUI02_CreateTournamentPersistsSelectedFormat(index: 1, expected: DoubleElimination)",
+      "outcome": "Passed",
+      "duration": "00:00:01.2669292",
+      "error": ""
+    },
+    {
+      "suite": "gui",
+      "category": "GUI",
+      "name": "Lab7.GuiTests.DesktopTests.GUI08_ResetFormDoesNotSaveTypedScore",
+      "outcome": "Passed",
+      "duration": "00:00:01.5311071",
+      "error": ""
+    },
+    {
+      "suite": "gui",
+      "category": "GUI",
+      "name": "Lab7.GuiTests.DesktopTests.GUI07_ResultShowsStandingsAndClearRestoresData",
+      "outcome": "Passed",
+      "duration": "00:00:01.8526799",
+      "error": ""
+    },
+    {
+      "suite": "gui",
+      "category": "GUI",
+      "name": "Lab7.GuiTests.DesktopTests.GUI06_InvalidScoreDoesNotChangeDatabase(a: \"2\", b: \"2\", error: \"Ничья невозможна\")",
+      "outcome": "Passed",
+      "duration": "00:00:01.6486960",
+      "error": ""
+    },
+    {
+      "suite": "gui",
+      "category": "GUI",
+      "name": "Lab7.GuiTests.DesktopTests.GUI06_InvalidScoreDoesNotChangeDatabase(a: \"abc\", b: \"2\", error: \"двумя целыми числами\")",
+      "outcome": "Passed",
+      "duration": "00:00:06.5269645",
+      "error": ""
+    },
+    {
+      "suite": "gui",
+      "category": "GUI",
+      "name": "Lab7.GuiTests.DesktopTests.GUI03_RegisterPlayerTrimsNameAndPersistsRating",
+      "outcome": "Passed",
+      "duration": "00:00:01.1065706",
+      "error": ""
+    },
+    {
+      "suite": "gui",
+      "category": "GUI",
+      "name": "Lab7.GuiTests.DesktopTests.GUI01_MainWindowExposesFiveWorkingTabs",
+      "outcome": "Passed",
+      "duration": "00:00:01.1728357",
+      "error": ""
+    },
+    {
+      "suite": "gui",
+      "category": "GUI",
+      "name": "Lab7.GuiTests.DesktopTests.GUI06_InvalidScoreDoesNotChangeDatabase(a: \"2\", b: \"-1\", error: \"отрицательным\")",
+      "outcome": "Passed",
+      "duration": "00:00:06.5286508",
+      "error": ""
+    }
+  ]
+}

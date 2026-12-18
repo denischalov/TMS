@@ -6,3 +6,4 @@ artifacts/
 *.db
 *.db-shm
 *.db-wal
+tests/Lab7.Tests/**/*.feature.cs
